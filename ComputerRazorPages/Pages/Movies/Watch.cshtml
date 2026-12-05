@@ -1,0 +1,26 @@
+﻿@page "{id:int}"
+@model ComputerRazorPages.Pages.Movies.WatchModel
+
+@{
+    ViewData["Title"] = "Đang xem: " + Model.Movie?.Title;
+}
+
+<div class="container mt-4">
+    <h1>@Model.Movie?.Title</h1>
+
+    @if (!string.IsNullOrEmpty(Model.Movie?.VideoUrl))
+    {
+        <div class="ratio ratio-16x9 shadow-lg">
+            <iframe id="movieFrame" src="@Model.Movie.VideoUrl" allowfullscreen></iframe>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">Video hiện đang được cập nhật...</div>
+    }
+
+    <div class="mt-4">
+        <h4>Nội dung phim</h4>
+        <p>@Model.Movie?.Description</p>
+    </div>
+</div>

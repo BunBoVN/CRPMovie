@@ -1,0 +1,485 @@
+﻿@page
+@model ComputerRazorPages.Pages.Movies.IndexModel
+@{
+    ViewData["Title"] = "Rạp Phim Tương Lai";
+}
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    .mega-search-wrapper {
+        background: rgba(10, 15, 25, 0.7);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0, 255, 213, 0.4);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 255, 213, 0.05);
+        position: relative;
+        z-index: 100;
+    }
+
+    .search-input-group {
+        display: flex;
+        gap: 15px;
+        position: relative;
+        align-items: stretch;
+        height: 60px;
+    }
+
+    .cyber-custom-select {
+        position: relative;
+        width: 250px;
+        user-select: none;
+        z-index: 105;
+    }
+
+    .cyber-select-trigger {
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        border: 2px solid rgba(0, 255, 213, 0.3);
+        color: #fff;
+        padding: 0 20px;
+        border-radius: 12px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: 0.3s;
+    }
+
+        .cyber-select-trigger:hover, .cyber-custom-select.active .cyber-select-trigger {
+            border-color: #00ffd5;
+            box-shadow: 0 0 15px rgba(0, 255, 213, 0.3);
+        }
+
+    .cyber-options-container {
+        position: absolute;
+        top: calc(100% + 10px);
+        left: 0;
+        width: 100%;
+        background: rgba(10, 20, 30, 0.95);
+        backdrop-filter: blur(15px);
+        border: 1px solid #00ffd5;
+        border-radius: 12px;
+        display: none;
+        max-height: 350px;
+        overflow-y: auto;
+        padding: 10px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.9);
+    }
+
+    .cyber-custom-select.active .cyber-options-container {
+        display: block;
+        animation: fadeIn 0.2s ease;
+    }
+
+    .cyber-option {
+        padding: 12px 15px;
+        color: #fff;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 2px;
+    }
+
+        .cyber-option:hover {
+            background: rgba(0, 255, 213, 0.2);
+            color: #00ffd5;
+        }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .mega-input {
+        flex-grow: 1;
+        background: rgba(0, 0, 0, 0.6) !important;
+        border: 2px solid rgba(0, 255, 213, 0.3) !important;
+        color: #fff !important;
+        font-size: 1.1rem;
+        padding: 0 25px;
+        border-radius: 12px;
+        transition: 0.3s;
+        font-weight: 600;
+        height: 100%;
+    }
+
+        .mega-input:focus {
+            border-color: #00ffd5 !important;
+            box-shadow: 0 0 20px rgba(0, 255, 213, 0.4) !important;
+            outline: none;
+        }
+
+    .mega-btn {
+        background: linear-gradient(45deg, rgba(0,255,213,0.1), rgba(0,255,213,0.3));
+        border: 2px solid #00ffd5;
+        color: #00ffd5;
+        font-weight: 900;
+        font-size: 1.2rem;
+        padding: 0 40px;
+        border-radius: 12px;
+        transition: 0.3s;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 100%;
+    }
+
+        .mega-btn:hover {
+            background: #00ffd5;
+            color: #000;
+            box-shadow: 0 0 20px #00ffd5;
+        }
+
+    .suggestion-panel {
+        position: absolute;
+        top: calc(100% + 15px);
+        left: 0;
+        right: 0;
+        background: rgba(5, 10, 15, 0.98);
+        border: 1px solid #ff3399;
+        border-radius: 15px;
+        padding: 25px;
+        display: none;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.9);
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        z-index: 100;
+        animation: slideDown 0.3s ease forwards;
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .suggestion-col h4 {
+        color: #ff3399;
+        font-weight: 800;
+        font-size: 1.1rem;
+        border-bottom: 1px solid rgba(255,51,153,0.3);
+        padding-bottom: 10px;
+        margin-bottom: 15px;
+        text-transform: uppercase;
+    }
+
+    .suggest-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #aaa;
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+        .suggest-item:hover {
+            background: rgba(0,255,213,0.1);
+            color: #00ffd5;
+            padding-left: 15px;
+        }
+
+    .movie-card {
+        border-radius: 12px;
+        overflow: hidden;
+        transition: 0.3s;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        background: rgba(10, 15, 25, 0.5);
+    }
+
+        .movie-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 30px rgba(0, 255, 213, 0.4);
+            border-color: #00ffd5;
+        }
+
+    .poster-wrapper {
+        position: relative;
+        width: 100%;
+        padding-top: 150%;
+        overflow: hidden;
+    }
+
+    .poster-img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: 0.5s;
+    }
+
+    .movie-card:hover .poster-img {
+        transform: scale(1.1);
+    }
+
+    .hover-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        transition: 0.3s;
+        z-index: 2;
+    }
+
+    .movie-card:hover .hover-overlay {
+        opacity: 1;
+    }
+
+    .view-eye-icon {
+        color: #00ffd5;
+        font-size: 4rem;
+        text-shadow: 0 0 20px #00ffd5;
+        animation: pulse 1.5s infinite;
+    }
+
+    .movie-info {
+        padding: 15px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .movie-title-card {
+        font-weight: 800;
+        color: #fff;
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    .empty-state-cyber {
+        text-align: center;
+        padding: 60px 20px;
+        background: rgba(255, 51, 153, 0.05);
+        border: 1px dashed #ff3399;
+        border-radius: 20px;
+        margin-top: 20px;
+    }
+
+    .empty-icon {
+        font-size: 6rem;
+        color: #ff3399;
+        text-shadow: 0 0 20px #ff3399;
+        margin-bottom: 20px;
+    }
+
+    .empty-text {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #fff;
+    }
+</style>
+
+<div class="user-movie-body container mt-4 mb-5">
+
+    <div class="mega-search-wrapper" id="searchContainer">
+        <form method="get" id="filterForm">
+            <div class="search-input-group">
+
+                <div class="cyber-custom-select" id="cyberSelectContainer">
+                    <input type="hidden" name="movieGenre" id="movieGenreInput" value="@Model.movieGenre" />
+
+                    <div class="cyber-select-trigger" id="cyberSelectTrigger">
+                        <span>@(string.IsNullOrEmpty(Model.movieGenre) ? "Tất cả thể loại" : Model.movieGenre)</span>
+                        <i class="fa-solid fa-chevron-down" style="font-size: 0.9rem;"></i>
+                    </div>
+
+                    <div class="cyber-options-container" id="cyberOptionsList">
+                        <div class="cyber-option" data-value="">Tất cả thể loại</div>
+                        <div class="cyber-option" data-value="Hành động">Hành động</div>
+                        <div class="cyber-option" data-value="Viễn tưởng">Viễn tưởng</div>
+                        <div class="cyber-option" data-value="Kinh dị">Kinh dị</div>
+                        <div class="cyber-option" data-value="Tình cảm">Tình cảm</div>
+                        <div class="cyber-option" data-value="Hài hước">Hài hước</div>
+                        <div class="cyber-option" data-value="Hoạt hình">Hoạt hình</div>
+                        <div class="cyber-option" data-value="Phiêu lưu">Phiêu lưu</div>
+                        <div class="cyber-option" data-value="Kịch tính">Kịch tính</div>
+                        <div class="cyber-option" data-value="Trinh thám">Trinh thám</div>
+                        <div class="cyber-option" data-value="Cổ trang">Cổ trang</div>
+                        <div class="cyber-option" data-value="Gia đình">Gia đình</div>
+                        <div class="cyber-option" data-value="Chiến tranh">Chiến tranh</div>
+                        <div class="cyber-option" data-value="Tâm lý">Tâm lý</div>
+                        <div class="cyber-option" data-value="Hình sự">Hình sự</div>
+                        <div class="cyber-option" data-value="Anime">Anime</div>
+                        <div class="cyber-option" data-value="Cyberpunk">Cyberpunk</div>
+                        <div class="cyber-option" data-value="Sci-Fi">Sci-Fi</div>
+                        <div class="cyber-option" data-value="Ma Trận">Ma Trận</div>
+                        <div class="cyber-option" data-value="Hậu Tận Thế">Hậu Tận Thế</div>
+                        <div class="cyber-option" data-value="Siêu Năng Lực">Siêu Năng Lực</div>
+                    </div>
+                </div>
+
+                <input type="text" name="SearchString" id="megaSearchInput" value="@Model.SearchString" class="form-control mega-input" placeholder="Tìm tên phim, diễn viên, đạo diễn..." autocomplete="off" />
+
+                <button type="submit" class="btn mega-btn">
+                    <i class="fa-solid fa-radar"></i> QUÉT
+                </button>
+            </div>
+
+            <div class="suggestion-panel" id="suggestionPanel">
+                <div class="suggestion-col">
+                    <h4><i class="fa-solid fa-fire"></i> Đang Thịnh Hành</h4>
+                    <a href="?SearchString=Avengers" class="suggest-item"><i class="fa-solid fa-arrow-trend-up"></i> Avengers: Endgame</a>
+                    <a href="?SearchString=Spider" class="suggest-item"><i class="fa-solid fa-arrow-trend-up"></i> Spider-Man: No Way Home</a>
+                    <a href="?SearchString=Titan" class="suggest-item"><i class="fa-solid fa-arrow-trend-up"></i> Attack On Titan</a>
+                </div>
+                <div class="suggestion-col">
+                    <h4><i class="fa-solid fa-clock-rotate-left" style="color:#ffaa00;"></i> Lịch Sử Đã Xem</h4>
+                    <div id="historyList">
+                        <div class="text-muted small" style="font-style:italic;">Chưa có lịch sử. Hãy xem thử một bộ phim!</div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if (Model.Movie.Count == 0)
+    {
+        <div class="empty-state-cyber">
+            <i class="fa-solid fa-satellite-dish empty-icon"></i>
+            <div class="empty-text">MẤT KẾT NỐI VỚI VỆ TINH DỮ LIỆU!</div>
+            <p class="text-muted mt-2">Hệ thống không tìm thấy tài liệu nào khớp với từ khóa <strong>"@Model.SearchString"</strong>.</p>
+            <a href="?" class="btn-cyber mt-3" style="border-color:#ff3399; color:#ff3399;">XÓA BỘ LỌC</a>
+        </div>
+    }
+    else
+    {
+        <div class="movie-poster-grid">
+            <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-4">
+                @foreach (var item in Model.Movie)
+                {
+                    <div class="col">
+                        <div class="movie-card">
+                            <div class="poster-wrapper">
+                                <a asp-page="./Details" asp-route-id="@item.Id" class="save-history" data-title="@item.Title">
+                                    <img src="@item.PosterUrl" alt="@item.Title" class="poster-img" onerror="this.src='https://placehold.co/300x450/000000/00ffd5?text=Tr%E1%BB%91ng'" />
+                                    <div class="hover-overlay"><i class="fa-solid fa-eye view-eye-icon"></i></div>
+                                </a>
+                            </div>
+                            <div class="movie-info">
+                                <h5 class="movie-title-card" title="@item.Title">@item.Title</h5>
+                                <div style="font-size: 0.85rem; color:#aaa; margin-bottom: 10px; font-weight: 600;">
+                                    <span>@item.ReleaseYear</span> | <span style="color:#ffaa00;">@item.Duration</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const selectContainer = document.getElementById('cyberSelectContainer');
+            const selectTrigger = document.getElementById('cyberSelectTrigger');
+            const hiddenInput = document.getElementById('movieGenreInput');
+            const options = document.querySelectorAll('.cyber-option');
+
+            selectTrigger.addEventListener('click', function (e) {
+                selectContainer.classList.toggle('active');
+                e.stopPropagation();
+            });
+
+            options.forEach(option => {
+                option.addEventListener('click', function () {
+                    selectContainer.classList.remove('active');
+                    let selectedValue = this.getAttribute('data-value');
+                    hiddenInput.value = selectedValue;
+
+                    if(selectedValue === "") {
+                        selectTrigger.innerHTML = '<span>Tất cả thể loại</span><i class="fa-solid fa-chevron-down" style="font-size: 0.9rem;"></i>';
+                    } else {
+                        selectTrigger.innerHTML = `<span>${selectedValue}</span><i class="fa-solid fa-chevron-down" style="font-size: 0.9rem;"></i>`;
+                    }
+                });
+            });
+
+            const searchInput = document.getElementById('megaSearchInput');
+            const suggestionPanel = document.getElementById('suggestionPanel');
+            const searchContainer = document.getElementById('searchContainer');
+            const historyList = document.getElementById('historyList');
+
+            searchInput.addEventListener('focus', () => {
+                suggestionPanel.style.display = 'grid';
+                loadHistory();
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!searchContainer.contains(e.target)) {
+                    suggestionPanel.style.display = 'none';
+                }
+                if (!selectContainer.contains(e.target)) {
+                    selectContainer.classList.remove('active');
+                }
+            });
+
+            const movieLinks = document.querySelectorAll('.save-history');
+            movieLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    const title = this.getAttribute('data-title');
+                    saveToHistory(title);
+                });
+            });
+
+            function saveToHistory(title) {
+                let history = JSON.parse(localStorage.getItem('crpMovieHistory')) || [];
+                history = history.filter(item => item !== title);
+                history.unshift(title);
+                if(history.length > 5) history.pop();
+                localStorage.setItem('crpMovieHistory', JSON.stringify(history));
+            }
+
+            function loadHistory() {
+                let history = JSON.parse(localStorage.getItem('crpMovieHistory')) || [];
+                if(history.length > 0) {
+                    historyList.innerHTML = '';
+                    history.forEach(title => {
+                        historyList.innerHTML += `<a href="?SearchString=${encodeURIComponent(title)}" class="suggest-item" style="color:#ffaa00;"><i class="fa-solid fa-clock"></i> ${title}</a>`;
+                    });
+                }
+            }
+        });
+    </script>
+}

@@ -1,0 +1,613 @@
+﻿@page
+@model ComputerRazorPages.Pages.Movies.DetailsModel
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+
+@{
+    ViewData["Title"] = "Xem phim " + Model.Movie.Title;
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+
+<style>
+    /* =========================================
+           1. NEURAL STAR RATING (CYBER DESIGN)
+           ========================================= */
+    .rating-matrix {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 5px;
+    }
+
+        .rating-matrix input {
+            display: none;
+        }
+
+        .rating-matrix label {
+            font-size: 2rem;
+            color: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+        }
+
+            .rating-matrix label:hover, .rating-matrix label:hover ~ label, .rating-matrix input:checked ~ label {
+                color: #ffaa00;
+                text-shadow: 0 0 15px rgba(255, 170, 0, 0.8), 0 0 30px rgba(255, 170, 0, 0.4);
+                transform: scale(1.2);
+            }
+
+    .rating-label-text {
+        color: #ffaa00;
+        font-weight: 800;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    /* =========================================
+           2. RE-DESIGNED MOVIE INFO (RE-ACTIVATE GENRES)
+           ========================================= */
+    .movie-info-panel {
+        background: rgba(0, 20, 30, 0.4);
+        padding: 30px;
+        border-radius: 15px;
+        border: 1px solid rgba(0, 210, 255, 0.2);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .movie-info-panel::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            left: -50px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(0, 255, 213, 0.1) 0%, transparent 70%);
+        }
+
+    .genre-badge-cyber {
+        background: rgba(0, 255, 213, 0.1);
+        color: #00ffd5;
+        border: 1px solid rgba(0, 255, 213, 0.3);
+        padding: 4px 12px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 700;
+        transition: 0.3s;
+        display: inline-block;
+    }
+
+        .genre-badge-cyber:hover {
+            background: #00ffd5;
+            color: #000;
+            box-shadow: 0 0 15px #00ffd5;
+            transform: translateY(-2px);
+        }
+
+    /* =========================================
+           3. CYBER MODALS & COMMENTS
+           ========================================= */
+    .cyber-modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(5px);
+        z-index: 99999;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease-in-out;
+    }
+
+        .cyber-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+    .cyber-modal-content {
+        background: rgba(10, 15, 30, 0.95);
+        border: 2px solid #00ffd5;
+        box-shadow: 0 0 30px rgba(0, 255, 213, 0.3);
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        max-width: 500px;
+        width: 90%;
+        transform: translateY(-50px);
+        transition: transform 0.3s ease-out;
+    }
+
+    .cyber-modal.active .cyber-modal-content {
+        transform: translateY(0);
+    }
+
+    .comment-node {
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: 0.3s;
+    }
+
+        .comment-node:hover {
+            border-color: rgba(0, 255, 213, 0.3);
+            background: rgba(0, 255, 213, 0.02);
+        }
+
+    .comment-reply-node {
+        margin-left: 50px;
+        border-left: 3px dashed rgba(0, 255, 213, 0.3);
+        background: rgba(7, 11, 20, 0.5);
+        margin-top: 15px;
+    }
+
+    .comment-avatar {
+        width: 45px !important;
+        height: 45px !important;
+        min-width: 45px !important;
+        min-height: 45px !important;
+        flex-shrink: 0;
+        border-radius: 50%;
+        border: 2px solid #00ffd5;
+        box-shadow: 0 0 10px rgba(0,255,213,0.3);
+        object-fit: cover;
+    }
+
+    .reply-avatar {
+        width: 35px !important;
+        height: 35px !important;
+        min-width: 35px !important;
+        min-height: 35px !important;
+        flex-shrink: 0;
+    }
+
+    .action-btn-cyber {
+        background: transparent;
+        border: none;
+        color: #888;
+        font-weight: 700;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn-like-node:hover, .btn-like-node.liked {
+        color: #ff3399;
+        text-shadow: 0 0 8px #ff3399;
+    }
+
+    .btn-reply-node:hover {
+        color: #00ffd5;
+        text-shadow: 0 0 8px #00ffd5;
+    }
+
+    .btn-edit-node:hover {
+        color: #ffaa00;
+        text-shadow: 0 0 8px #ffaa00;
+    }
+
+    .btn-delete-node:hover {
+        color: #ff4d4d;
+        text-shadow: 0 0 8px #ff4d4d;
+    }
+
+    .reply-input-wrapper {
+        display: none;
+        margin-top: 15px;
+        margin-left: 60px;
+        animation: slideDown 0.2s ease;
+    }
+
+    .replies-container {
+        display: none;
+        animation: slideDown 0.2s ease;
+    }
+
+    @@keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .review-list::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .review-list::-webkit-scrollbar-track {
+        background: rgba(0,0,0,0.2);
+        border-radius: 4px;
+    }
+
+    .review-list::-webkit-scrollbar-thumb {
+        background: #ffaa00;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="cyber-glass p-4 mt-3">
+    <h1 class="float-anim text-center mb-4" style="color: #00ffd5; text-shadow: 0 0 15px rgba(0, 255, 213, 0.5); font-family: 'Exo 2', sans-serif; font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: 3px;">
+        @Model.Movie.Title
+    </h1>
+    <hr style="border-color: rgba(0, 210, 255, 0.2);" />
+
+    @* PHẦN PLAYER VIDEO - BẢO MẬT BẰNG YÊU CẦU ĐĂNG NHẬP *@
+    <div class="row mt-4 mb-4">
+        <div class="col-12">
+            <div style="background: rgba(0,0,0,0.8); border: 1px solid rgba(0, 210, 255, 0.3); border-radius: 15px; overflow: hidden; box-shadow: 0 0 30px rgba(0,210,255,0.2);">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    @if (!string.IsNullOrEmpty(Model.Movie.VideoUrl))
+                    {
+                        @if (Model.Movie.VideoUrl.Contains("youtube.com") || Model.Movie.VideoUrl.Contains("youtu.be"))
+                        {
+                            <iframe id="moviePlayer" width="100%" height="650" src="@Model.Movie.VideoUrl.Replace("watch?v=", "embed/")" frameborder="0" allowfullscreen></iframe>
+                        }
+                        else
+                        {
+                            <video id="moviePlayer" width="100%" height="650" controls style="object-fit: cover;"><source src="@Model.Movie.VideoUrl" type="video/mp4">Lỗi trình duyệt.</video>
+                        }
+                    }
+                    else
+                    {
+                        <div class="p-5 text-center text-muted" style="color: rgba(255,255,255,0.5) !important;">🎬 Link phim đang được cập nhật...</div>
+                    }
+                }
+                else
+                {
+                    <div class="p-5 text-center d-flex flex-column justify-content-center align-items-center" style="height: 650px; background: linear-gradient(180deg, rgba(10,15,30,1) 0%, rgba(30,10,10,0.8) 100%);">
+                        <i class="fa-solid fa-lock" style="font-size: 5rem; color: #ff4d4d; margin-bottom: 20px; text-shadow: 0 0 20px #ff4d4d;"></i>
+                        <h2 style="color: #ff4d4d; font-family: 'Exo 2'; font-weight: 900; letter-spacing: 2px;">TÍN HIỆU ĐÃ BỊ MÃ HÓA</h2>
+                        <p style="color: #ddd; font-size: 1.1rem; max-width: 600px; margin-bottom: 30px;">Hệ thống phát hiện truy cập trái phép. Đặc vụ cần phải <strong style="color: #00ffd5;">Đăng nhập</strong> hoặc <strong style="color: #00ffd5;">Cấp thẻ mới</strong> để giải mã băng tần và xem tác phẩm này.</p>
+                        <div class="d-flex gap-3">
+                            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="@Url.Page("/Movies/Details", new { id = Model.Movie.Id })" class="btn-cyber" style="border-color: #00ffd5; color: #00ffd5; text-decoration: none;">ĐĂNG NHẬP NGAY</a>
+                            <a asp-area="Identity" asp-page="/Account/Register" class="btn-cyber" style="border-color: #ffaa00; color: #ffaa00; text-decoration: none;">CẤP THẺ MỚI</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    @* PHẦN CHI TIẾT PHIM *@
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="movie-info-panel">
+                <div class="row">
+                    <div class="col-lg-8 border-end border-info border-opacity-25 pe-4">
+                        <p class="text-white mb-2"><strong style="color: #00ffd5; font-size: 1.2rem; font-family: 'Exo 2';">📝 HỒ SƠ TỐI MẬT:</strong></p>
+                        <p style="color: rgba(255,255,255,0.8); font-size: 1.05rem; line-height: 1.8;">@Model.Movie.Description</p>
+                    </div>
+                    <div class="col-lg-4 ps-4 d-flex flex-column justify-content-center">
+                        <p class="text-white mb-2"><strong style="color: #ffaa00;">📅 NĂM:</strong> @Model.Movie.ReleaseYear</p>
+                        <p class="text-white mb-2"><strong style="color: #ffaa00;">🌍 QUỐC GIA:</strong> @Model.Movie.Country</p>
+                        <p class="text-white mb-3"><strong style="color: #ffaa00;">⏱ THỜI LƯỢNG:</strong> @Model.Movie.Duration</p>
+
+                        <div class="text-white mb-4 d-flex flex-wrap align-items-center gap-2">
+                            <strong style="color: #ffaa00;">🎭 THỂ LOẠI:</strong>
+                            @if (!string.IsNullOrEmpty(Model.Movie.Genre))
+                            {
+                                var genres = Model.Movie.Genre.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                                foreach (var g in genres)
+                                {
+                                    <a asp-page="/Movies/Index" asp-route-movieGenre="@g.Trim()" class="genre-badge-cyber">@g.Trim()</a>
+                                }
+                            }
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <form method="post" asp-page-handler="ToggleFavorite" asp-route-id="@Model.Movie.Id" class="m-0 flex-grow-1">
+                                <button type="submit" class="btn-cyber w-100" style="padding: 12px; font-weight: 900; color: @(Model.IsFavorited ? "#ff4d4d" : "#ff3399"); border-color: @(Model.IsFavorited ? "#ff4d4d" : "#ff3399");">
+                                    @(Model.IsFavorited ? "❌ BỎ LƯU" : "❤ YÊU THÍCH")
+                                </button>
+                            </form>
+                            <a asp-page="./Index" class="btn-cyber flex-grow-1 text-center" style="padding: 12px; font-weight: 900; text-decoration: none;">⬅ QUAY LẠI</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* PHẦN BÌNH LUẬN VÀ ĐÁNH GIÁ CỘNG ĐỒNG *@
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="neon-text mb-4" style="color: #ffaa00; text-shadow: 0 0 15px rgba(255,170,0,0.5); font-family: 'Exo 2', sans-serif; font-weight: 900; text-transform: uppercase;">
+                ⭐ PHẢN HỒI & ĐÁNH GIÁ CỘNG ĐỒNG
+            </h3>
+
+            <div class="cyber-glass p-4" style="border-color: rgba(255,170,0,0.3);">
+                <form method="post" asp-page-handler="AddReview" asp-route-id="@Model.Movie.Id" class="mb-5" onsubmit="return validateReview(event)">
+                    <div class="row">
+                        <div class="col-md-5 mb-3">
+                            <label class="rating-label-text" style="color: #00ffd5;">BIỆT DANH ĐIỆP VIÊN:</label>
+                            <input type="text" asp-for="NewReview.UserName" class="form-control" placeholder="Để trống = Đặc Vụ Bí Ẩn" style="background: rgba(0,0,0,0.6); color: #00ffd5; border: 1px solid #00ffd5;" />
+
+                            @if (SignInManager.IsSignedIn(User))
+                            {
+                                <div class="form-check mt-2">
+                                    <input class="form-check-input" type="checkbox" asp-for="IsAnonymousMode" id="anonMode" style="border-color: #00ffd5; background-color: transparent;">
+                                    <label class="form-check-label" for="anonMode" style="color: #00ffd5; font-size: 0.85rem;">Kích hoạt Giao thức Ẩn danh</label>
+                                </div>
+                            }
+                        </div>
+                        <div class="col-md-7 mb-3">
+                            <label class="rating-label-text">MỨC ĐỘ TƯƠNG THÍCH (BẮT BUỘC):</label>
+                            <div class="rating-matrix" id="starMatrix">
+                                <input type="radio" asp-for="NewReview.Stars" id="star5" value="5" /><label for="star5" title="Tuyệt đỉnh"><i class="fa-solid fa-star"></i></label>
+                                <input type="radio" asp-for="NewReview.Stars" id="star4" value="4" /><label for="star4" title="Rất hay"><i class="fa-solid fa-star"></i></label>
+                                <input type="radio" asp-for="NewReview.Stars" id="star3" value="3" /><label for="star3" title="Tạm ổn"><i class="fa-solid fa-star"></i></label>
+                                <input type="radio" asp-for="NewReview.Stars" id="star2" value="2" /><label for="star2" title="Hơi chán"><i class="fa-solid fa-star"></i></label>
+                                <input type="radio" asp-for="NewReview.Stars" id="star1" value="1" /><label for="star1" title="Tệ"><i class="fa-solid fa-star"></i></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <textarea asp-for="NewReview.Content" class="form-control" rows="3" placeholder="Nhập nội dung mật mã đánh giá..." required style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(255,255,255,0.2);"></textarea>
+                    </div>
+                    <button type="submit" class="btn-cyber" style="border-color: #ffaa00; color: #ffaa00; background: rgba(255,170,0,0.1); font-weight: 900;">📝 TRUYỀN TIN BÌNH LUẬN</button>
+                </form>
+
+                <hr style="border-color: rgba(255,170,0,0.2);" />
+
+                <h5 class="text-white mt-4 mb-4" style="opacity: 0.8; font-weight: 800;">HỒ SƠ DỮ LIỆU (@(Model.Reviews?.Count ?? 0))</h5>
+
+                @if (Model.Reviews != null && Model.Reviews.Any())
+                {
+                    <div class="review-list" style="max-height: 800px; overflow-y: auto; padding-right: 15px;">
+                        @foreach (var review in Model.Reviews.Where(r => r.ParentReviewId == null))
+                        {
+                            string liveAvatar = review.UserId != null && Model.CurrentAvatars.ContainsKey(review.UserId) ? Model.CurrentAvatars[review.UserId] : "";
+                            string finalAvatar = string.IsNullOrEmpty(liveAvatar) ? $"https://api.dicebear.com/7.x/bottts-neutral/svg?seed={review.UserName}" : liveAvatar;
+                            bool iLikedIt = !string.IsNullOrEmpty(currentUserId) && review.LikedByUsers != null && review.LikedByUsers.Contains(currentUserId);
+                            var replies = Model.Reviews.Where(r => r.ParentReviewId == review.Id).ToList();
+
+                            <div class="comment-node" id="review-@review.Id">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <img src="@finalAvatar" class="comment-avatar" alt="Avatar">
+                                        <div>
+                                            <strong style="color: #00ffd5; font-size: 1.05rem;">👤 @review.UserName.ToUpper()</strong>
+                                            <div class="mt-1" style="color: #ffaa00; font-size: 0.8rem;">
+                                                @for (int i = 0; i < review.Stars; i++)
+                                                {
+                                                    <span>⭐</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span style="color: #777; font-size: 0.85rem;">@review.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                                <p class="text-white m-0 mt-2" style="font-size: 1rem; line-height: 1.6; padding-left: 60px;">@review.Content</p>
+
+                                <div class="comment-action-bar" style="padding-left: 60px; display: flex; gap: 15px; margin-top: 15px;">
+                                    <button type="button" class="action-btn-cyber btn-like-node @(iLikedIt ? "liked" : "")" onclick="toggleLike(this, @review.Id)">
+                                        <i class="fa-solid fa-heart"></i> <span class="like-count">@review.LikesCount</span> Tim
+                                    </button>
+                                    <button class="action-btn-cyber btn-reply-node" onclick="toggleReplyBox(@review.Id)">
+                                        <i class="fa-solid fa-reply"></i> Phản hồi
+                                    </button>
+                                    @if (User.Identity != null && User.Identity.IsAuthenticated && review.UserId == currentUserId)
+                                    {
+                                        <button class="action-btn-cyber btn-edit-node" onclick="openEditModal(@review.Id, '@Uri.EscapeDataString(review.Content)')"><i class="fa-solid fa-pen"></i> Sửa</button>
+                                    }
+                                    @if (User.IsInRole("Admin") || (User.Identity != null && review.UserId == currentUserId))
+                                    {
+                                        <button type="button" class="action-btn-cyber btn-delete-node" onclick="openDeleteModal(@review.Id)" style="margin-left:auto;"><i class="fa-solid fa-trash-can"></i> Tiêu hủy</button>
+                                    }
+                                </div>
+
+                                <div class="reply-input-wrapper" id="replyBox-@review.Id">
+                                    <form method="post" asp-page-handler="AddReview" asp-route-id="@Model.Movie.Id" asp-route-parentId="@review.Id">
+                                        <textarea name="NewReview.Content" class="form-control mb-2" rows="2" placeholder="Trả lời..." required style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(0,255,213,0.3); border-radius: 5px;"></textarea>
+                                        <button type="submit" class="btn btn-sm btn-info" style="border-radius: 20px; font-weight: 700;">GỬI LỆNH</button>
+                                    </form>
+                                </div>
+
+                                @if (replies.Any())
+                                {
+                                    <div style="padding-left: 60px; margin-top: 15px;">
+                                        <button type="button" class="btn btn-link text-info p-0 text-decoration-none fw-bold" onclick="toggleReplies(@review.Id, this)">
+                                            <i class="fa-solid fa-caret-down"></i> Hiện @replies.Count phản hồi
+                                        </button>
+                                    </div>
+                                    <div class="replies-container" id="replies-@review.Id">
+                                        @foreach (var reply in replies)
+                                        {
+                                            string liveRepAvatar = reply.UserId != null && Model.CurrentAvatars.ContainsKey(reply.UserId) ? Model.CurrentAvatars[reply.UserId] : "";
+                                            string finalRepAvatar = string.IsNullOrEmpty(liveRepAvatar) ? $"https://api.dicebear.com/7.x/bottts-neutral/svg?seed={reply.UserName}" : liveRepAvatar;
+                                            bool iLikedRep = !string.IsNullOrEmpty(currentUserId) && reply.LikedByUsers != null && reply.LikedByUsers.Contains(currentUserId);
+
+                                            <div class="comment-node comment-reply-node">
+                                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                                    <div class="d-flex align-items-center gap-3">
+                                                        <img src="@finalRepAvatar" class="comment-avatar reply-avatar" alt="Avatar">
+                                                        <strong style="color: #ffaa00; font-size: 0.95rem;"><i class="fa-solid fa-turn-up fa-rotate-90 text-info"></i> @reply.UserName.ToUpper()</strong>
+                                                    </div>
+                                                    <span style="color: #555; font-size: 0.8rem;">@reply.CreatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                                                </div>
+                                                <p class="text-white m-0" style="padding-left: 55px; font-size: 0.95rem;">@reply.Content</p>
+
+                                                <div class="comment-action-bar" style="padding-left: 55px; display: flex; gap: 15px; margin-top: 10px;">
+                                                    <button type="button" class="action-btn-cyber btn-like-node @(iLikedRep ? "liked" : "")" onclick="toggleLike(this, @reply.Id)">
+                                                        <i class="fa-solid fa-heart"></i> <span class="like-count">@reply.LikesCount</span>
+                                                    </button>
+                                                    @if (User.Identity != null && User.Identity.IsAuthenticated && reply.UserId == currentUserId)
+                                                    {
+                                                        <button class="action-btn-cyber btn-edit-node" onclick="openEditModal(@reply.Id, '@Uri.EscapeDataString(reply.Content)')"><i class="fa-solid fa-pen"></i> Sửa</button>
+                                                    }
+                                                    @if (User.IsInRole("Admin") || (User.Identity != null && reply.UserId == currentUserId))
+                                                    {
+                                                        <button type="button" class="action-btn-cyber btn-delete-node" onclick="openDeleteModal(@reply.Id)" style="margin-left:auto;"><i class="fa-solid fa-trash-can"></i> Tiêu hủy</button>
+                                                    }
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="cyberAlertModal" class="cyber-modal">
+    <div class="cyber-modal-content danger-modal" style="border-color:#ffaa00; box-shadow: 0 0 30px rgba(255,170,0,0.3);">
+        <i class="fa-solid fa-shield-virus" style="font-size: 4rem; color: #ffaa00; margin-bottom: 20px;"></i>
+        <h3 style="color:#ffaa00; font-family:'Exo 2 font-weight: bold;">CẢNH BÁO BẢO MẬT</h3>
+        <p style="color: #ddd; font-size: 1.1rem; margin-bottom: 30px;">Đặc vụ chưa đánh giá Mức độ tương thích (Số Sao). Yêu cầu cập nhật trước khi truyền tin!</p>
+        <div class="d-flex justify-content-center">
+            <button type="button" class="btn-cyber" style="border-color: #ffaa00; color: #ffaa00; background: rgba(255,170,0,0.1);" onclick="closeModal('cyberAlertModal')">ĐÃ RÕ</button>
+        </div>
+    </div>
+</div>
+
+<div id="cyberProgressModal" class="cyber-modal">
+    <div class="cyber-modal-content">
+        <h3 style="color: #00ffd5; font-family: 'Exo 2', sans-serif; font-weight: bold; margin-bottom: 20px;">BÁO CÁO HỆ THỐNG</h3>
+        <p id="cyberProgressText" style="color: #ddd; font-size: 1.1rem; margin-bottom: 30px;">Đang tải dữ liệu...</p>
+        <div class="d-flex gap-3 justify-content-center">
+            <button id="btnWatchFromStart" class="btn-cyber" style="border-color: #ff4d4d; color: #ff4d4d; background: rgba(255,77,77,0.1);">🔄 XEM TỪ ĐẦU</button>
+            <button id="btnContinueWatch" class="btn-cyber" style="border-color: #00ffd5; color: #00ffd5; background: rgba(0,255,213,0.1);">▶ TIẾP TỤC</button>
+        </div>
+    </div>
+</div>
+
+<div id="deleteModal" class="cyber-modal">
+    <div class="cyber-modal-content danger-modal" style="border-color:#ff4d4d;">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 4rem; color: #ff4d4d; margin-bottom: 20px;"></i>
+        <h3 style="color:#ff4d4d; font-family:'Exo 2'; font-weight: bold;">XÁC NHẬN TIÊU HỦY</h3>
+        <p style="color: #ddd; font-size: 1.1rem; margin-bottom: 30px;">Bạn có chắc chắn muốn tiêu hủy vĩnh viễn dòng mật mã này khỏi hệ thống không?</p>
+
+        <form method="post" asp-page-handler="DeleteReview" asp-route-id="@Model.Movie.Id" id="deleteForm">
+            <input type="hidden" name="reviewId" id="deleteReviewId" />
+            <div class="d-flex gap-3 justify-content-center mt-4">
+                <button type="button" class="btn-cyber" style="border-color: #aaa; color: #aaa;" onclick="closeModal('deleteModal')">HỦY BỎ</button>
+                <button type="submit" class="btn-cyber" style="border-color:#ff4d4d; color:#ff4d4d; background: rgba(255,77,77,0.1);">XÓA VĨNH VIỄN</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="editModal" class="cyber-modal">
+    <div class="cyber-modal-content" style="border-color:#ffaa00;">
+        <h3 style="color:#ffaa00; font-family:'Exo 2'; font-weight: bold;">CẬP NHẬT MẬT MÃ</h3>
+
+        <form method="post" asp-page-handler="EditReview" asp-route-id="@Model.Movie.Id" id="editForm">
+            <input type="hidden" name="reviewId" id="editReviewId" />
+            <textarea name="editContent" id="editContentArea" class="form-control mb-4" rows="4" style="background:rgba(0,0,0,0.8); color:#fff; border:1px solid #ffaa00;"></textarea>
+            <div class="d-flex gap-3 justify-content-center">
+                <button type="button" class="btn-cyber" style="border-color: #aaa; color: #aaa;" onclick="closeModal('editModal')">HỦY BỎ</button>
+                <button type="submit" class="btn-cyber" style="border-color:#ffaa00; color:#ffaa00; background: rgba(255,170,0,0.1);">CẬP NHẬT</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+    <script>
+        // HÀM JS CHẶN BÌNH LUẬN NẾU CHƯA CHỌN RATING
+        function validateReview(e) {
+            const stars = document.querySelectorAll('input[name="NewReview.Stars"]:checked');
+            if (stars.length === 0) {
+                e.preventDefault();
+                document.getElementById('cyberAlertModal').classList.add('active');
+                return false;
+            }
+            return true;
+        }
+
+        function toggleLike(btn, id) {
+            fetch(`?handler=ToggleLike&reviewId=${id}`, {
+                method: 'POST',
+                headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    btn.querySelector('.like-count').innerText = data.count;
+                    data.isLiked ? btn.classList.add('liked') : btn.classList.remove('liked');
+                } else if (data.msg === 'unauth') {
+                    alert('Đặc vụ vui lòng đăng nhập để thao tác!');
+                }
+            });
+        }
+
+        function toggleReplyBox(id) {
+            var box = document.getElementById('replyBox-' + id);
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function toggleReplies(id, btn) {
+            var c = document.getElementById('replies-' + id);
+            c.style.display = c.style.display === 'block' ? 'none' : 'block';
+            btn.innerHTML = c.style.display === 'block' ? '<i class="fa-solid fa-caret-up"></i> Ẩn phản hồi' : '<i class="fa-solid fa-caret-down"></i> Hiện phản hồi';
+        }
+
+        function closeModal(modalId) { document.getElementById(modalId).classList.remove('active'); }
+        function openDeleteModal(id) { document.getElementById('deleteReviewId').value = id; document.getElementById('deleteModal').classList.add('active'); }
+        function openEditModal(id, content) { document.getElementById('editReviewId').value = id; document.getElementById('editContentArea').value = decodeURIComponent(content); document.getElementById('editModal').classList.add('active'); }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const player = document.getElementById('moviePlayer');
+            if(!player) return; // Dừng nếu chưa đăng nhập không có player
+
+            const movieId = @Model.Movie.Id;
+            const savedProgress = @Model.CurrentProgress;
+            const progModal = document.getElementById('cyberProgressModal');
+
+            if (savedProgress > 5) {
+                document.getElementById('cyberProgressText').innerText = `Đặc vụ đang xem dở tại ${Math.floor(savedProgress / 60)} phút ${savedProgress % 60} giây. Muốn tiếp tục chứ?`;
+                progModal.classList.add('active');
+
+                document.getElementById('btnContinueWatch').onclick = () => {
+                    progModal.classList.remove('active');
+                    if (player.tagName === 'VIDEO') { player.currentTime = savedProgress; player.play(); }
+                    else { player.src += (player.src.includes('?') ? '&' : '?') + 'start=' + savedProgress + '&autoplay=1'; }
+                };
+                document.getElementById('btnWatchFromStart').onclick = () => {
+                    progModal.classList.remove('active');
+                    if (player.tagName === 'VIDEO') { player.currentTime = 0; player.play(); }
+                    else { player.src += (player.src.includes('?') ? '&' : '?') + 'autoplay=1'; }
+                };
+            }
+
+            if (player.tagName === 'VIDEO') {
+                setInterval(() => {
+                    if (!player.paused && !progModal.classList.contains('active')) {
+                        fetch(`?handler=SaveProgress&id=${movieId}&currentTime=${Math.floor(player.currentTime)}`, {
+                            method: 'POST', headers: { 'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]').value }
+                        });
+                    }
+                }, 5000);
+            }
+        });
+    </script>
+}

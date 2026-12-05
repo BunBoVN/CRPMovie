@@ -1,0 +1,110 @@
+﻿@page
+@model EmailModel
+@{
+    ViewData["Title"] = "Quản lý Email";
+    ViewData["ActivePage"] = ManageNavPages.Email;
+}
+
+<style>
+    .cyber-profile-box {
+        background: rgba(10, 15, 25, 0.6);
+        border: 1px solid rgba(0, 255, 213, 0.3);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), inset 0 0 20px rgba(0, 255, 213, 0.05);
+    }
+
+    .cyber-label {
+        color: #00ffd5;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        margin-bottom: 8px;
+        letter-spacing: 1px;
+    }
+
+    .cyber-input-profile {
+        background: rgba(0, 0, 0, 0.5) !important;
+        border: 1px solid rgba(0, 255, 213, 0.4) !important;
+        color: #fff !important;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 12px 15px;
+        transition: 0.3s;
+    }
+
+        .cyber-input-profile:focus {
+            border-color: #00ffd5 !important;
+            box-shadow: 0 0 15px rgba(0, 255, 213, 0.3) !important;
+        }
+
+        /* Đổi màu ô bị khóa để dễ nhận biết */
+        .cyber-input-profile:disabled {
+            background: rgba(255, 255, 255, 0.05) !important;
+            color: #888 !important;
+            border-color: rgba(255, 255, 255, 0.1) !important;
+            cursor: not-allowed;
+        }
+</style>
+
+<h2 class="mb-4" style="color: #00ffd5; font-weight: 900; text-transform: uppercase; text-shadow: 0 0 15px rgba(0,255,213,0.5); font-family: 'Exo 2', sans-serif;">ĐỊA CHỈ LIÊN LẠC</h2>
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<div class="row" style="font-family: 'Exo 2', sans-serif;">
+    <div class="col-md-9">
+        <form id="email-form" method="post" class="cyber-profile-box">
+            <div asp-validation-summary="All" class="text-danger mb-3 fw-bold" role="alert"></div>
+
+            <div class="mb-4">
+                <label class="cyber-label">EMAIL HIỆN TẠI (ĐÃ KHÓA)</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background: rgba(0, 255, 213, 0.1); border: 1px solid rgba(0, 255, 213, 0.4); color: #00ffd5; border-radius: 8px 0 0 8px;">
+                        <i class="fa-solid fa-envelope"></i>
+                    </span>
+
+                    <input asp-for="Email" class="form-control cyber-input-profile" disabled />
+
+                    @if (Model.IsEmailConfirmed)
+                    {
+                        <span class="input-group-text text-success fw-bold" style="background: rgba(0, 255, 0, 0.1); border: 1px solid rgba(0, 255, 0, 0.4); border-radius: 0 8px 8px 0;">
+                            ✓ ĐÃ XÁC MINH
+                        </span>
+                    }
+                </div>
+
+                @if (!Model.IsEmailConfirmed)
+                {
+                    <div class="mt-2">
+                        <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-link p-0" style="color: #ffaa00; font-weight: bold; text-decoration: none;">
+                            <i class="fa-solid fa-paper-plane"></i> Gửi lại mã xác nhận
+                        </button>
+                        <small class="d-block text-muted" style="font-style: italic;">
+                            *Tính năng gửi mail cần được cấu hình máy chủ SMTP mới có thể hoạt động.
+                        </small>
+                    </div>
+                }
+            </div>
+
+            <hr style="border-color: rgba(0, 255, 213, 0.2); margin: 30px 0;" />
+
+            <div class="mb-4">
+                <label asp-for="Input.NewEmail" class="cyber-label">THAY ĐỔI ĐỊA CHỈ EMAIL MỚI</label>
+                <div class="input-group">
+                    <span class="input-group-text" style="background: rgba(0, 255, 213, 0.1); border: 1px solid rgba(0, 255, 213, 0.4); color: #00ffd5; border-radius: 8px 0 0 8px;">
+                        <i class="fa-solid fa-at"></i>
+                    </span>
+                    <input asp-for="Input.NewEmail" class="form-control cyber-input-profile" placeholder="Nhập địa chỉ Email mới của bạn..." autocomplete="email" aria-required="true" />
+                </div>
+                <span asp-validation-for="Input.NewEmail" class="text-danger fw-bold mt-1 d-block"></span>
+            </div>
+
+            <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn-cyber w-100" style="padding: 15px; font-size: 1.1rem; border-color: #00ffd5; color: #00ffd5; background: rgba(0, 255, 213, 0.1); font-weight: 900; box-shadow: 0 0 20px rgba(0,255,213,0.2);">
+                🚀 XÁC NHẬN ĐỔI EMAIL
+            </button>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

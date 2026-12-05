@@ -1,0 +1,42 @@
+@* Partial to show reviews and add review form *@
+
+<h2>?ánh giá & nh?n xét</h2>
+
+@if (Model.Reviews?.Any() == true)
+{
+    <ul class="list-unstyled">
+        @foreach (var r in Model.Reviews)
+        {
+            <li class="mb-3">
+                <strong>@(r.UserName ?? "Ng??i dùng")</strong>
+                <span class="text-warning">@new string('?', r.Stars)</span>
+                <div>@r.Content</div>
+                <small class="text-muted">@r.CreatedAt.ToLocalTime().ToString("g")</small>
+            </li>
+        }
+    </ul>
+}
+else
+{
+    <p>Ch?a có ?ánh giá cho phim này.</p>
+}
+
+<h3>G?i ?ánh giá</h3>
+<form method="post" asp-page-handler="AddReview">
+    <input type="hidden" name="MovieId" value="@Model.Movie.Id" />
+    <div class="mb-2">
+        <label>S? sao</label>
+        <select name="Stars" class="form-select" style="width:100px;display:inline-block;">
+            <option value="5">5</option>
+            <option value="4">4</option>
+            <option value="3">3</option>
+            <option value="2">2</option>
+            <option value="1">1</option>
+        </select>
+    </div>
+    <div class="mb-2">
+        <label>N?i dung</label>
+        <textarea name="Content" class="form-control" rows="3"></textarea>
+    </div>
+    <button class="btn btn-primary">G?i</button>
+</form>

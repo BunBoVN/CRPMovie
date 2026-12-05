@@ -1,0 +1,22 @@
+﻿@page
+@model ComputerRazorPages.Pages.Movies.DeleteModel
+@{
+    ViewData["Title"] = "Xóa phim";
+}
+
+<div class="d-flex justify-content-center">
+    <div class="cyber-glass text-center" style="max-width: 600px; width: 100%;">
+        <h1 class="neon-text float-anim mb-3" style="color: #ff0055 !important; text-shadow: 0 0 15px #ff0055;">XÁC NHẬN XÓA</h1>
+
+        <div style="background: rgba(255, 0, 85, 0.1); border: 1px solid #ff0055; border-radius: 10px; padding: 15px; margin-bottom: 20px;">
+            ⚠️ Bạn đang chuẩn bị xóa phim: <strong style="color: #00ffd5; font-size: 1.2rem;">@Model.Movie.Title</strong><br />
+            Hành động này <span style="color: #ff0055; font-weight: bold;">không thể hoàn tác</span>.
+        </div>
+
+        <form method="post" class="d-flex justify-content-center gap-3">
+            <input type="hidden" asp-for="Movie.Id" />
+            <a asp-page="./Details" asp-route-id="@Model.Movie.Id" class="btn-cyber">⬅ Hủy & Quay lại</a>
+            <button type="submit" class="btn-cyber btn-cyber-danger">❌ XÓA PHIM</button>
+        </form>
+    </div>
+</div>

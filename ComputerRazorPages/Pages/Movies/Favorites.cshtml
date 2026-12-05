@@ -1,0 +1,67 @@
+﻿@page
+@model ComputerRazorPages.Pages.Movies.FavoritesModel
+
+@{
+    ViewData["Title"] = "Kho Phim Yêu Thích";
+}
+
+<div class="cyber-glass page-content-wrapper p-4 mt-4 mb-5" style="border-color: rgba(255, 51, 153, 0.4); box-shadow: 0 0 30px rgba(255, 51, 153, 0.1);">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="neon-text float-anim m-0" style="color: #ff3399; text-shadow: 0 0 15px rgba(255, 51, 153, 0.5);">
+            ❤ KHO PHIM YÊU THÍCH
+        </h1>
+    </div>
+
+    <hr style="border-color: rgba(255, 51, 153, 0.3);" />
+
+    @if (Model.FavoriteList == null || !Model.FavoriteList.Any())
+    {
+        <div class="text-center p-5">
+            <h4 style="color: #aaa;">Đặc vụ chưa lưu bộ phim nào vào hồ sơ mật.</h4>
+            <a asp-page="./Index" class="btn-cyber mt-4 d-inline-block text-decoration-none">🎬 ĐI TÌM PHIM NGAY</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive mt-4">
+            <table class="cyber-table">
+                <thead>
+                    <tr>
+                        <th style="color: #ff3399;">TÊN PHIM</th>
+                        <th style="color: #ff3399;">THỂ LOẠI</th>
+                        <th style="color: #ff3399;">NGÀY LƯU TRỮ</th>
+                        <th class="text-center" style="color: #ff3399;">HÀNH ĐỘNG</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.FavoriteList)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-page="./Details" asp-route-id="@item.MovieId" class="movie-title-link float-anim" style="color: #00ffd5;">
+                                    @item.Movie?.Title
+                                </a>
+                            </td>
+                            <td>
+                                <span class="cyber-badge" style="border-color: #ff3399; color: #ff3399;">
+                                    @item.Movie?.Genre
+                                </span>
+                            </td>
+                            <td style="color: #aaa;">@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div class="d-flex justify-content-center">
+                                    <form method="post" asp-page-handler="Remove" asp-route-id="@item.Id" class="m-0">
+                                        <button type="submit" class="btn-cyber" style="padding: 6px 15px; font-size: 0.85rem; color: #ff4d4d; border-color: #ff4d4d; background: rgba(255, 77, 77, 0.1);">
+                                            ❌ LOẠI BỎ
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

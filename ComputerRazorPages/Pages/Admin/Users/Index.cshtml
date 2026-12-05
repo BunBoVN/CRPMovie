@@ -1,0 +1,163 @@
+﻿@page
+@model ComputerRazorPages.Pages.Admin.Users.IndexModel
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser> UserManager
+@{
+    ViewData["Title"] = "Quản lý Đặc vụ";
+}
+
+<style>
+    /* STYLE ĐẶC TRƯNG CHO TERMINAL BẢNG ĐIỀU KHIỂN */
+    .terminal-container {
+        background: rgba(0, 10, 20, 0.7);
+        border: 1px solid rgba(0, 255, 213, 0.3);
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+    }
+
+    .cyber-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+        color: #fff;
+    }
+
+        .cyber-table thead th {
+            color: #ffaa00;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.9rem;
+            border-bottom: 2px solid #ffaa00;
+            padding: 15px;
+        }
+
+        .cyber-table tbody tr {
+            background: rgba(0, 30, 40, 0.4);
+            transition: 0.3s ease;
+        }
+
+            .cyber-table tbody tr:hover {
+                background: rgba(0, 255, 213, 0.05);
+                transform: scale(1.01);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            }
+
+        .cyber-table td {
+            padding: 15px;
+            border: none;
+            vertical-align: middle;
+        }
+
+    /* BADGE KIỂU CYBER */
+    .badge-cyber {
+        padding: 5px 12px;
+        border-radius: 4px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        border: 1px solid currentColor;
+    }
+
+    .bg-admin {
+        color: #00ffd5;
+        background: rgba(0, 255, 213, 0.1);
+    }
+
+    .bg-user {
+        color: #ccc;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .bg-locked {
+        color: #ff4d4d;
+        background: rgba(255, 77, 77, 0.1);
+    }
+
+    /* NÚT BẤM CYBERPUNK */
+    .btn-cyber-sm {
+        background: transparent;
+        border: 1px solid;
+        padding: 5px 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+
+        .btn-cyber-sm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 10px currentColor;
+        }
+</style>
+
+<div class="terminal-container">
+    <h2 style="color: #00ffd5; font-family: 'Exo 2'; letter-spacing: 3px; margin-bottom: 20px;">
+        <i class="fa-solid fa-microchip"></i> HỆ THỐNG ĐIỀU KHIỂN ĐẶC VỤ
+    </h2>
+
+    <table class="cyber-table">
+        <thead>
+            <tr>
+                <th>Tên Điệp Viên (Email)</th>
+                <th>Cấp bậc</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model.Users)
+            {
+                bool isAdmin = Model.IsAdminMap[user.Id];
+                bool isLocked = await UserManager.IsLockedOutAsync(user);
+                <tr>
+                    <td style="font-weight: bold; color: #fff;">@user.Email</td>
+                    <td>
+                        @if (isAdmin)
+                        {
+                            <span class="badge-cyber bg-admin">ADMIN</span>
+                        }
+                        else
+                        {
+
+                            <span class="badge-cyber bg-user">USER</span>
+                        }
+                    </td>
+                    <td>
+                        @if (isLocked)
+                        {
+                            <span class="badge-cyber bg-locked">ĐÓNG BĂNG</span>
+                        }
+                        else
+                        {
+
+                            <span class="badge-cyber" style="color:#00ffd5; border-color:#00ffd5;">HOẠT ĐỘNG</span>
+                        }
+                    </td>
+                    <td class="d-flex gap-2">
+                        <form method="post" asp-page-handler="ToggleRole">
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <input type="hidden" name="action" value="@(isAdmin ? "demote" : "promote")" />
+                            <button type="submit" class="btn-cyber-sm" style="color: @(isAdmin ? "#ffaa00" : "#00ffd5"); border-color: @(isAdmin ? "#ffaa00" : "#00ffd5");">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </button>
+                        </form>
+
+                        <form method="post" asp-page-handler="@(isLocked ? "Unlock" : "Lock")">
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <button type="submit" class="btn-cyber-sm" style="color: #777; border-color: #777;">
+                                <i class="fa-solid fa-@(isLocked ? "unlock" : "lock")"></i>
+                            </button>
+                        </form>
+
+                        <form method="post" asp-page-handler="Delete" asp-route-id="@user.Id" onsubmit="return confirm('Cảnh báo: Tiêu hủy điệp viên này?');">
+                            <button type="submit" class="btn-cyber-sm" style="color: #ff4d4d; border-color: #ff4d4d;">
+                                <i class="fa-solid fa-user-slash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

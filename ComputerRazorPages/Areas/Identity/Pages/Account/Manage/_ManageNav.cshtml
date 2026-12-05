@@ -1,0 +1,21 @@
+﻿@inject SignInManager<IdentityUser> SignInManager
+@{
+    var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+}
+<ul class="nav nav-pills flex-column gap-3">
+    <li class="nav-item">
+        <a class="nav-link @ManageNavPages.IndexNavClass(ViewContext) cyber-badge-link text-center w-100" asp-page="./Index" style="padding: 12px; font-weight: bold; letter-spacing: 1px;">
+            THÔNG TIN CHUNG
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @ManageNavPages.EmailNavClass(ViewContext) cyber-badge-link text-center w-100" asp-page="./Email" style="padding: 12px; font-weight: bold; letter-spacing: 1px;">
+            ĐỊA CHỈ EMAIL
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @ManageNavPages.ChangePasswordNavClass(ViewContext) cyber-badge-link text-center w-100" asp-page="./ChangePassword" style="padding: 12px; font-weight: bold; letter-spacing: 1px;">
+            ĐỔI MẬT KHẨU
+        </a>
+    </li>
+</ul>

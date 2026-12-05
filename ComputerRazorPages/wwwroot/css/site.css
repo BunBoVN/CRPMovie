@@ -1,0 +1,493 @@
+﻿/* ================= 1. LOADER - SỬA LỖI KHỔNG LỒ ================= */
+#page-loader {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 5, 10, 0.9);
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+    #page-loader.active {
+        display: flex !important;
+    }
+
+.loader-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 300px;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(0, 210, 255, 0.05);
+    border: 1px solid rgba(0, 210, 255, 0.3);
+    box-shadow: 0 0 30px rgba(0, 210, 255, 0.2);
+}
+
+    .loader-content img {
+        width: 80px !important;
+        height: auto;
+        animation: pulse 1.5s infinite;
+    }
+
+.loader-brand {
+    font-size: 26px;
+    font-weight: 900;
+    color: #00ffd5;
+    text-shadow: 0 0 15px #00ffd5;
+    margin: 10px 0;
+}
+
+#loader-percent {
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+        text-shadow: 0 0 20px #00ffd5;
+    }
+}
+
+/* ================= 2. BỐ CỤC & BACKGROUND ================= */
+html {
+    background-color: #000 !important; /* Lớp lót dưới cùng màu đen tuyền để chống chói khi chuyển cảnh */
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: transparent !important; /* Body BẮT BUỘC TRONG SUỐT để lộ video lên */
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* THẦY ĐÃ SỬA CHỖ NÀY ĐỂ CHUYỂN CẢNH VIDEO MƯỢT MÀ */
+    #bg-video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    z-index: -100;
+    transition: opacity 0.8s ease-in-out;
+    opacity: 1;
+}
+
+    #bg-video.fade-out {
+        opacity: 0;
+    }
+
+.page-content-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding-top: 20px;
+    padding-bottom: 40px;
+}
+
+/* Menu & Footer */
+.navbar {
+    background: rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 210, 255, 0.3);
+}
+
+.footer {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(5px);
+    border-top: 1px solid rgba(0, 210, 255, 0.3);
+    padding: 15px 0;
+    margin-top: auto;
+}
+
+/* ================= 3. HIỆU ỨNG CHỮ BỒNG BỀNH & DẠ QUANG ================= */
+.neon-text {
+    color: #fff;
+    text-shadow: 0 0 5px rgba(0, 210, 255, 0.8), 0 0 15px rgba(0, 210, 255, 0.5);
+    text-transform: uppercase;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.float-anim {
+    animation: floating 3s ease-in-out infinite;
+    display: inline-block;
+}
+
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.nav-link {
+    color: rgba(255,255,255,0.8) !important;
+    transition: 0.3s;
+    text-transform: uppercase;
+    font-weight: bold;
+}
+
+    .nav-link:hover {
+        color: #00ffd5 !important;
+        text-shadow: 0 0 10px #00ffd5;
+        transform: translateY(-2px);
+    }
+
+/* ================= 4. KHUNG BONG BÓNG TƯƠNG LAI ================= */
+.cyber-glass {
+    background: rgba(10, 15, 25, 0.2) !important;
+    backdrop-filter: blur(8px) saturate(120%);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(0, 210, 255, 0.3);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5), inset 0 0 20px rgba(0, 210, 255, 0.1);
+    padding: 25px;
+}
+
+/* ================= 5. FORM INPUT ================= */
+.form-control, .search-input {
+    background: rgba(0, 20, 30, 0.6) !important;
+    border: 1px solid rgba(0, 210, 255, 0.5) !important;
+    border-radius: 10px !important;
+    color: #fff !important;
+    padding: 10px 15px !important;
+    transition: 0.3s;
+}
+
+    .form-control:focus, .search-input:focus {
+        box-shadow: 0 0 15px rgba(0, 210, 255, 0.6) !important;
+        border-color: #00ffd5 !important;
+        outline: none;
+        background: rgba(0, 20, 30, 0.8) !important;
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.4) !important;
+    }
+
+/* ================= 6. NÚT BẤM CYBERPUNK ================= */
+.btn-cyber {
+    background: rgba(0, 210, 255, 0.1);
+    color: #00d2ff;
+    border: 1px solid #00d2ff;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-weight: bold;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: 0.3s;
+    text-align: center;
+    display: inline-block;
+}
+
+    .btn-cyber:hover {
+        background: #00d2ff;
+        color: #000;
+        box-shadow: 0 0 15px #00d2ff;
+        transform: scale(1.05);
+    }
+
+.btn-cyber-danger {
+    border-color: #ff0055;
+    color: #ff0055;
+    background: rgba(255, 0, 85, 0.1);
+}
+
+    .btn-cyber-danger:hover {
+        background: #ff0055;
+        color: #fff;
+        box-shadow: 0 0 15px #ff0055;
+        transform: scale(1.05);
+    }
+
+.btn-cyber-warning {
+    border-color: #ffea00;
+    color: #ffea00;
+    background: rgba(255, 234, 0, 0.1);
+}
+
+    .btn-cyber-warning:hover {
+        background: #ffea00;
+        color: #000;
+        box-shadow: 0 0 15px #ffea00;
+        transform: scale(1.05);
+    }
+
+/* ================= 7. BẢNG PHIM ================= */
+.cyber-table {
+    color: #fff;
+    width: 100%;
+    margin-top: 15px;
+}
+
+    .cyber-table th {
+        color: #00d2ff;
+        border-bottom: 1px solid rgba(0, 210, 255, 0.5);
+        padding: 15px 10px;
+        font-weight: bold;
+    }
+
+    .cyber-table td {
+        padding: 15px 10px;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        vertical-align: middle;
+        transition: 0.3s;
+    }
+
+    .cyber-table tr:hover td {
+        background: rgba(0, 210, 255, 0.05);
+    }
+
+.movie-title-link {
+    color: #fff;
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+    .movie-title-link:hover {
+        color: #00ffd5;
+        text-shadow: 0 0 15px #00ffd5;
+    }
+
+.cyber-badge {
+    background: rgba(0, 210, 255, 0.15);
+    border: 1px solid #00d2ff;
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.8rem;
+    color: #00ffd5;
+    white-space: nowrap;
+}
+
+
+/* CSS CHO CÁC THẺ TRONG FORM CREATE/EDIT */
+.cyber-label {
+    color: #00ffd5;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+}
+
+.cyber-input {
+    background: rgba(0, 20, 40, 0.6) !important;
+    border: 1px solid rgba(0, 210, 255, 0.4) !important;
+    border-radius: 12px !important;
+    color: #ffffff !important;
+    padding: 12px 15px !important;
+}
+
+    .cyber-input:focus {
+        box-shadow: 0 0 15px rgba(0, 210, 255, 0.5) !important;
+        border-color: #00ffd5 !important;
+        outline: none;
+    }
+
+select.cyber-input::-webkit-scrollbar {
+    width: 8px;
+}
+
+select.cyber-input::-webkit-scrollbar-thumb {
+    background: #00d2ff;
+    border-radius: 10px;
+}
+
+
+/* ================= THIẾT KẾ BONG BÓNG CHỌN THỂ LOẠI ================= */
+.genre-pill {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.6);
+    padding: 8px 18px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+    font-size: 0.9rem;
+}
+
+    .genre-pill.active {
+        background: rgba(0, 210, 255, 0.15);
+        border: 1px solid #00ffd5;
+        color: #00ffd5;
+        box-shadow: 0 0 15px rgba(0, 255, 213, 0.4);
+        font-weight: bold;
+    }
+
+    .genre-pill:hover:not(.active) {
+        border-color: #00d2ff;
+        color: #fff;
+        transform: translateY(-2px);
+    }
+
+/* ================= 9. CUSTOM DROPDOWN TRONG SUỐT CYBERPUNK ================= */
+.cyber-custom-select {
+    position: relative;
+    width: 200px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.cyber-select-trigger {
+    background: rgba(0, 20, 40, 0.6) !important;
+    border: 1px solid #00d2ff;
+    border-radius: 50px;
+    color: #00ffd5;
+    padding: 8px 20px;
+    cursor: pointer;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: 0.3s;
+    user-select: none;
+    height: 40px;
+}
+
+    .cyber-select-trigger:hover {
+        box-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
+    }
+
+.dropdown-arrow {
+    transition: transform 0.3s;
+    font-size: 0.8rem;
+}
+
+.cyber-custom-select.active .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+.cyber-options-container {
+    position: absolute;
+    top: 110%;
+    left: 0;
+    width: 100%;
+    background: rgba(10, 15, 25, 0.7);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 210, 255, 0.4);
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+    z-index: 9999;
+    max-height: 250px;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+}
+
+.cyber-custom-select.active .cyber-options-container {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.cyber-option {
+    padding: 10px 20px;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.2s;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+    .cyber-option:last-child {
+        border-bottom: none;
+    }
+
+    .cyber-option:hover {
+        background: rgba(0, 210, 255, 0.2);
+        color: #00ffd5;
+        text-shadow: 0 0 8px #00ffd5;
+        padding-left: 25px;
+    }
+
+.cyber-options-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.cyber-options-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.cyber-options-container::-webkit-scrollbar-thumb {
+    background: rgba(0, 210, 255, 0.5);
+    border-radius: 10px;
+}
+
+/* ================= 10. BONG BÓNG CLICK ĐƯỢC Ở TRANG CHI TIẾT ================= */
+.cyber-badge-link {
+    background: rgba(0, 210, 255, 0.1);
+    border: 1px solid #00d2ff;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #00ffd5 !important;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+    display: inline-block;
+    text-decoration: none !important;
+}
+
+    .cyber-badge-link:hover {
+        background: #00d2ff;
+        color: #000 !important;
+        box-shadow: 0 0 15px #00d2ff;
+        transform: scale(1.05);
+        cursor: pointer;
+    }
+
+/* --- BỐ TRÍ ICON CON MẮT CHO Ô MẬT KHẨU --- */
+.cyber-input-wrapper {
+    position: relative;
+}
+
+.password-toggle-icon {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px; /* Độ to của con mắt */
+    height: auto;
+    cursor: pointer;
+    transition: 0.3s ease;
+    opacity: 0.8;
+    z-index: 10;
+    /* DÒNG NÀY ĐẢO NGƯỢC MÀU ĐEN THÀNH TRẮNG VÀ LÀM PHÁT SÁNG */
+    filter: invert(1) drop-shadow(0 0 5px rgba(255, 255, 255, 0.5));
+}
+
+    .password-toggle-icon:hover {
+        opacity: 1;
+        transform: translateY(-50%) scale(1.1);
+    }
+
+/* ========================================= */
+/* ÉP THANH MENU LUÔN NẰM TRÊN CÙNG (CHỐNG BỊ CHE) */
+/* ========================================= */
+header {
+    position: relative;
+    z-index: 9999 !important; /* Phải cao hơn tất cả mọi thứ trên trang */
+}
+
+.navbar {
+    position: relative;
+    z-index: 9999 !important;
+}

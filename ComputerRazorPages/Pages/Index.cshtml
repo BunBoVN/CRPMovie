@@ -1,0 +1,474 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Trang Chủ - CRPMovie";
+}
+
+<style>
+    /* =========================================
+           1. HERO CAROUSEL (CHUẨN ĐIỆN ẢNH TRÀN VIỀN - SHARP)
+           ========================================= */
+    .hero-carousel-wrapper {
+        border-radius: 20px;
+        overflow: hidden;
+        margin-top: 20px;
+        margin-bottom: 50px;
+        border: 1px solid rgba(0, 255, 213, 0.2);
+        box-shadow: 0 15px 50px rgba(0,0,0,0.8);
+        background: #000;
+        position: relative;
+    }
+
+    .carousel-item {
+        height: 600px;
+        background-color: #050b14;
+    }
+
+    /* Ảnh nền giờ đây là BANNER NẰM NGANG, tràn viền 100%, sắc nét */
+    .hero-bg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center; /* Vì là ảnh ngang nên căn giữa là hoàn hảo */
+        filter: brightness(0.7) contrast(1.1); /* Giảm độ sáng nhẹ để nổi chữ */
+        transition: transform 10s ease; /* Hiệu ứng zoom nhẹ cực kỳ điện ảnh */
+    }
+
+    /* Khi slide hiện lên, ảnh nền từ từ zoom vào (Ken Burns effect) */
+    .carousel-item.active .hero-bg {
+        transform: scale(1.05);
+    }
+
+    /* Lớp phủ Gradient: Đen xì bên trái để đọc chữ, mờ dần sang phải. */
+    .hero-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, rgba(7,11,20,1) 0%, rgba(7,11,20,0.6) 50%, rgba(7,11,20,0) 100%);
+    }
+
+    .carousel-caption-cyber {
+        position: absolute;
+        top: 50%;
+        left: 5%;
+        transform: translateY(-50%);
+        text-align: left;
+        max-width: 600px;
+        z-index: 10;
+        animation: fadeInUp 0.8s ease forwards;
+    }
+
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(-30%);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(-50%);
+        }
+    }
+
+    .hero-badge {
+        display: inline-block;
+        background: rgba(255, 51, 153, 0.15);
+        color: #ff3399;
+        border: 1px solid #ff3399;
+        padding: 6px 18px;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 0.85rem;
+        margin-bottom: 20px;
+        letter-spacing: 2px;
+        box-shadow: 0 0 15px rgba(255,51,153,0.3);
+    }
+
+    .hero-title {
+        font-family: 'Orbitron', sans-serif;
+        font-size: 4.5rem;
+        font-weight: 900;
+        color: #fff;
+        line-height: 1.1;
+        margin-bottom: 20px;
+        text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+        text-transform: uppercase;
+    }
+
+    .hero-desc {
+        font-size: 1.15rem;
+        color: #d1d5db;
+        margin-bottom: 30px;
+        line-height: 1.6;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 20px;
+    }
+
+    .btn-play-mega {
+        background: #00ffd5;
+        color: #000;
+        font-weight: 900;
+        font-size: 1.2rem;
+        padding: 15px 40px;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: 0.3s;
+        box-shadow: 0 0 20px rgba(0, 255, 213, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .btn-play-mega:hover {
+            transform: scale(1.05);
+            background: #fff;
+            box-shadow: 0 0 30px #fff;
+            color: #000;
+        }
+
+    .btn-explore {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        color: #fff;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        font-weight: 800;
+        font-size: 1.2rem;
+        padding: 15px 40px;
+        border-radius: 50px;
+        text-decoration: none;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+        .btn-explore:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #fff;
+            color: #fff;
+        }
+
+    .carousel-control-prev, .carousel-control-next {
+        width: 5%;
+        opacity: 0;
+        transition: 0.3s;
+        z-index: 20;
+    }
+
+    .hero-carousel-wrapper:hover .carousel-control-prev,
+    .hero-carousel-wrapper:hover .carousel-control-next {
+        opacity: 1;
+    }
+
+    .carousel-indicators {
+        z-index: 20;
+    }
+
+        .carousel-indicators [data-bs-target] {
+            width: 30px;
+            height: 4px;
+            background-color: #00ffd5;
+            border-radius: 2px;
+        }
+
+    /* =========================================
+           2. TÍNH NĂNG NỔI BẬT & 3. SHOWCASE
+           (KHÔNG THAY ĐỔI THEO YÊU CẦU CỦA ĐẶC VỤ)
+           ========================================= */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 60px;
+    }
+
+    .feature-card {
+        background: rgba(10, 15, 25, 0.6);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(0, 255, 213, 0.2);
+        padding: 30px;
+        border-radius: 15px;
+        text-align: center;
+        transition: 0.3s;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: #00ffd5;
+            box-shadow: 0 10px 30px rgba(0, 255, 213, 0.2);
+            background: rgba(0, 255, 213, 0.05);
+        }
+
+    .feature-icon {
+        font-size: 3rem;
+        margin-bottom: 20px;
+        background: -webkit-linear-gradient(45deg, #00ffd5, #ff3399);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .feature-title {
+        color: #fff;
+        font-weight: 800;
+        font-size: 1.5rem;
+        margin-bottom: 15px;
+    }
+
+    .feature-desc {
+        color: #aaa;
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .showcase-section {
+        margin-bottom: 60px;
+    }
+
+    .showcase-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        border-left: 5px solid #ffaa00;
+        padding-left: 15px;
+    }
+
+    .showcase-title {
+        color: #fff;
+        font-family: 'Exo 2', sans-serif;
+        font-weight: 900;
+        font-size: 2.2rem;
+        margin: 0;
+        text-transform: uppercase;
+        text-shadow: 0 0 15px rgba(255,170,0,0.5);
+        letter-spacing: 1px;
+    }
+
+    .horizontal-scroll-wrapper {
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+        padding-bottom: 20px;
+        padding-top: 10px;
+        scroll-behavior: smooth;
+    }
+
+        .horizontal-scroll-wrapper::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .horizontal-scroll-wrapper::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+        }
+
+        .horizontal-scroll-wrapper::-webkit-scrollbar-thumb {
+            background: rgba(0,255,213,0.5);
+            border-radius: 10px;
+        }
+
+            .horizontal-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+                background: #00ffd5;
+            }
+
+    .showcase-card {
+        flex: 0 0 220px;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        transition: 0.3s;
+        border: 1px solid rgba(255,255,255,0.1);
+        cursor: pointer;
+    }
+
+        .showcase-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            border-color: #ffaa00;
+            box-shadow: 0 10px 25px rgba(255,170,0,0.4);
+            z-index: 2;
+        }
+
+    /* POSTER DỌC VẪN DÙNG TRONG SHOWCASE - KHÔNG THAY ĐỔI */
+    .showcase-poster {
+        width: 100%;
+        height: 330px;
+        object-fit: cover;
+    }
+
+    .showcase-info {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        padding: 20px 15px 15px;
+        background: linear-gradient(0deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0) 100%);
+        transition: 0.3s;
+    }
+
+    .showcase-name {
+        color: #fff;
+        font-weight: 800;
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .showcase-play-btn {
+        display: inline-block;
+        color: #ffaa00;
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        text-shadow: 0 0 10px rgba(255,170,0,0.5);
+        transition: 0.3s;
+    }
+
+    .showcase-card:hover .showcase-play-btn {
+        color: #fff;
+        text-shadow: 0 0 15px #fff;
+    }
+</style>
+
+<div class="container-fluid p-0">
+
+    <div id="megaHeroCarousel" class="carousel slide hero-carousel-wrapper" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#megaHeroCarousel" data-bs-slide-to="0" class="active"></button>
+            <button type="button" data-bs-target="#megaHeroCarousel" data-bs-slide-to="1"></button>
+            <button type="button" data-bs-target="#megaHeroCarousel" data-bs-slide-to="2"></button>
+        </div>
+
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="~/images/AvengersEndgamebanner.jpg" class="hero-bg" alt="Banner Avengers">
+                <div class="hero-overlay"></div>
+
+                <div class="carousel-caption-cyber">
+                    <div class="hero-badge" style="color: #ff3399;"><i class="fa-solid fa-fire"></i> PHIM ĐANG THỊNH HÀNH</div>
+                    <h1 class="hero-title">AVENGERS<br><span style="color: #ff3399;">ENDGAME</span></h1>
+                    <p class="hero-desc">Trận chiến cuối cùng định đoạt số phận của toàn vũ trụ. Nhóm Avengers tập hợp thêm một lần nữa để đảo ngược cú búng tay của Thanos.</p>
+                    <div class="hero-buttons">
+                        <a href="/Movies?SearchString=Avengers" class="btn-play-mega"><i class="fa-solid fa-play"></i> XEM NGAY</a>
+                        <a href="/Movies" class="btn-explore"><i class="fa-solid fa-compass"></i> KHÁM PHÁ</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="~/images/attackontitanbanner.png" class="hero-bg" alt="Banner AOT">
+                <div class="hero-overlay"></div>
+
+                <div class="carousel-caption-cyber">
+                    <div class="hero-badge" style="background: rgba(0, 255, 213, 0.15); color: #00ffd5; border-color: #00ffd5;"><i class="fa-solid fa-bolt"></i> SIÊU PHẨM ANIME</div>
+                    <h1 class="hero-title">ATTACK ON<br><span style="color: #00ffd5;">TITAN</span></h1>
+                    <p class="hero-desc">Sự thật đằng sau những bức tường dần được hé lộ. Eren Yeager bắt đầu cuộc hành trình đẫm máu để tìm kiếm tự do thực sự cho nhân loại.</p>
+                    <div class="hero-buttons">
+                        <a href="/Movies?SearchString=Titan" class="btn-play-mega" style="background: #ff3399; color: #fff; box-shadow: 0 0 20px rgba(255,51,153,0.5);"><i class="fa-solid fa-play"></i> XEM NGAY</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="~/images/Spider-Man_No_Way_Home_banner.jpg" class="hero-bg" alt="Banner Spider Man">
+                <div class="hero-overlay"></div>
+
+                <div class="carousel-caption-cyber">
+                    <div class="hero-badge" style="background: rgba(255, 170, 0, 0.15); color: #ffaa00; border-color: #ffaa00;"><i class="fa-solid fa-star"></i> ĐỈNH CAO ĐA VŨ TRỤ</div>
+                    <h1 class="hero-title">SPIDER-MAN<br><span style="color: #ffaa00;">NO WAY HOME</span></h1>
+                    <p class="hero-desc">Đa vũ trụ sụp đổ. Peter Parker phải đối mặt với những kẻ thù nguy hiểm nhất từ các chiều không gian khác nhau để bảo vệ người mình yêu.</p>
+                    <div class="hero-buttons">
+                        <a href="/Movies?SearchString=Spider" class="btn-play-mega" style="background: #ffaa00; color: #000; box-shadow: 0 0 20px rgba(255,170,0,0.5);"><i class="fa-solid fa-play"></i> XEM NGAY</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#megaHeroCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#megaHeroCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <div class="container mb-5">
+        <div class="showcase-section">
+            <div class="showcase-header">
+                <h2 class="showcase-title">KHO TÀNG ĐIỆP VIÊN</h2>
+                <a href="/Movies" class="btn btn-outline-info" style="border-radius: 50px; font-weight: 700;">Xem tất cả <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+
+            <div class="horizontal-scroll-wrapper">
+                <a href="/Movies?SearchString=Avengers" class="showcase-card text-decoration-none">
+                    <img src="~/images/AvengersEndgame.jpg" class="showcase-poster">
+                    <div class="showcase-info">
+                        <div class="showcase-name">Avengers: Endgame</div>
+                        <span class="showcase-play-btn"><i class="fa-solid fa-play"></i> Xem ngay</span>
+                    </div>
+                </a>
+
+                <a href="/Movies?SearchString=Titan" class="showcase-card text-decoration-none">
+                    <img src="~/images/attackontitan.jpg" class="showcase-poster">
+                    <div class="showcase-info">
+                        <div class="showcase-name">Attack On Titan</div>
+                        <span class="showcase-play-btn"><i class="fa-solid fa-play"></i> Xem ngay</span>
+                    </div>
+                </a>
+
+                <a href="/Movies?SearchString=Spider" class="showcase-card text-decoration-none">
+                    <img src="~/images/spider-man-no-way-home.jpg" class="showcase-poster">
+                    <div class="showcase-info">
+                        <div class="showcase-name">Spider-Man: No Way Home</div>
+                        <span class="showcase-play-btn"><i class="fa-solid fa-play"></i> Xem ngay</span>
+                    </div>
+                </a>
+
+                <a href="/Movies?SearchString=Lord" class="showcase-card text-decoration-none">
+                    <img src="~/images/the-lord-of-the-rings-the-return-of-the-king.jpg" class="showcase-poster">
+                    <div class="showcase-info">
+                        <div class="showcase-name">The Lord of the Rings</div>
+                        <span class="showcase-play-btn"><i class="fa-solid fa-play"></i> Xem ngay</span>
+                    </div>
+                </a>
+
+                <a href="/Movies?SearchString=Idiots" class="showcase-card text-decoration-none">
+                    <img src="~/images/3-Idiots.jpg" class="showcase-poster">
+                    <div class="showcase-info">
+                        <div class="showcase-name">3 Idiots</div>
+                        <span class="showcase-play-btn"><i class="fa-solid fa-play"></i> Xem ngay</span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="feature-grid">
+            <div class="feature-card">
+                <i class="fa-solid fa-film feature-icon"></i>
+                <h3 class="feature-title">KHO PHIM ĐỒ SỘ</h3>
+                <p class="feature-desc">Hệ thống lưu trữ hàng ngàn bộ phim bom tấn từ Hành động, Viễn tưởng đến Anime. Liên tục cập nhật dữ liệu mới nhất.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-microchip feature-icon" style="background: -webkit-linear-gradient(45deg, #ffaa00, #ff3399); -webkit-background-clip: text;"></i>
+                <h3 class="feature-title">TÌM KIẾM AI</h3>
+                <p class="feature-desc">Hệ thống Radar thông minh giúp đặc vụ truy xuất phim theo tên, thể loại và gợi ý chính xác lịch sử đã xem.</p>
+            </div>
+
+            <div class="feature-card">
+                <i class="fa-solid fa-user-shield feature-icon" style="background: -webkit-linear-gradient(45deg, #0099ff, #00ffd5); -webkit-background-clip: text;"></i>
+                <h3 class="feature-title">MẠNG XÃ HỘI KÍN</h3>
+                <p class="feature-desc">Mã hóa danh tính bằng Bí danh, giao lưu bình luận đánh giá phim an toàn tuyệt đối với cộng đồng đặc vụ.</p>
+            </div>
+        </div>
+    </div>
+</div>

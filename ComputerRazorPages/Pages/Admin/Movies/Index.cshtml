@@ -1,0 +1,161 @@
+﻿@page
+@model ComputerRazorPages.Pages.Admin.Movies.IndexModel
+@{
+    ViewData["Title"] = "Quản trị dữ liệu - CRPMovie";
+}
+
+<div class="cyber-glass page-content-wrapper p-4">
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-dismissible fade show mb-4" role="alert" style="background: rgba(0, 255, 213, 0.1); border: 1px solid #00ffd5; color: #00ffd5; font-weight: bold;">
+            <strong>✅ HỆ THỐNG:</strong> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="filter: invert(1);"></button>
+        </div>
+    }
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <h1 class="neon-text float-anim m-0">QUẢN TRỊ DỮ LIỆU</h1>
+
+        <div class="d-flex align-items-center gap-3">
+            <form method="get" class="d-flex align-items-center gap-2 m-0" id="filterForm">
+
+                <div class="cyber-custom-select" id="cyberSelectContainer">
+                    <input type="hidden" name="SearchGenre" id="movieGenreInput" value="@Model.SearchGenre" />
+
+                    <div class="cyber-select-trigger" id="cyberSelectTrigger">
+                        @(string.IsNullOrEmpty(Model.SearchGenre) ? "-- Tất cả thể loại --" : Model.SearchGenre)
+                        <span class="dropdown-arrow">▼</span>
+                    </div>
+
+                    <div class="cyber-options-container" id="cyberOptionsList">
+                        <div class="cyber-option" data-value="">-- Tất cả thể loại --</div>
+                        <div class="cyber-option" data-value="Hành động">Hành động</div>
+                        <div class="cyber-option" data-value="Viễn tưởng">Viễn tưởng</div>
+                        <div class="cyber-option" data-value="Kinh dị">Kinh dị</div>
+                        <div class="cyber-option" data-value="Tình cảm">Tình cảm</div>
+                        <div class="cyber-option" data-value="Hài hước">Hài hước</div>
+                        <div class="cyber-option" data-value="Hoạt hình">Hoạt hình</div>
+                        <div class="cyber-option" data-value="Phiêu lưu">Phiêu lưu</div>
+                        <div class="cyber-option" data-value="Kịch tính">Kịch tính</div>
+                        <div class="cyber-option" data-value="Trinh thám">Trinh thám</div>
+                        <div class="cyber-option" data-value="Cổ trang">Cổ trang</div>
+                        <div class="cyber-option" data-value="Gia đình">Gia đình</div>
+                        <div class="cyber-option" data-value="Chiến tranh">Chiến tranh</div>
+                        <div class="cyber-option" data-value="Tâm lý">Tâm lý</div>
+                        <div class="cyber-option" data-value="Hình sự">Hình sự</div>
+                        <div class="cyber-option" data-value="Anime">Anime</div>
+                        <div class="cyber-option" data-value="Cyberpunk">Cyberpunk</div>
+                        <div class="cyber-option" data-value="Sci-Fi">Sci-Fi</div>
+                        <div class="cyber-option" data-value="Ma Trận">Ma Trận</div>
+                        <div class="cyber-option" data-value="Hậu Tận Thế">Hậu Tận Thế</div>
+                        <div class="cyber-option" data-value="Siêu Năng Lực">Siêu Năng Lực</div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-cyber">LỌC</button>
+            </form>
+
+            <a asp-page="Create" class="btn-cyber" style="border-color: #ffaa00; color: #ffaa00;">+ THÊM PHIM</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="cyber-table table align-middle">
+            <thead>
+                <tr>
+                    <th style="width: 80px; text-align: center;">POSTER</th>
+                    <th>TÊN PHIM (Bấm để quản trị)</th>
+                    <th>NĂM PHÁT HÀNH</th>
+                    <th>THỂ LOẠI</th>
+                    <th>QUỐC GIA</th>
+                    <th>THỜI LƯỢNG</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Movie)
+                {
+                    <tr>
+                        <td class="text-center">
+                            @if (!string.IsNullOrEmpty(item.PosterUrl))
+                            {
+                                <img src="@item.PosterUrl" style="width: 55px; height: 80px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(0,255,213,0.4); box-shadow: 0 0 10px rgba(0,255,213,0.2);" onerror="this.src='https://placehold.co/55x80/000000/00ffd5?text=?'" />
+                            }
+                            else
+                            {
+                                <div style="width: 55px; height: 80px; background: rgba(0,0,0,0.5); border: 1px dashed rgba(255,255,255,0.2); border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; color: #666;">Trống</div>
+                            }
+                        </td>
+                        <td>
+                            <div class="dropdown">
+                                <a class="movie-title-link float-anim dropdown-toggle text-decoration-none" href="#" role="button" data-bs-toggle="dropdown" style="font-size: 1.2rem; font-weight: bold; color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.2);">
+                                    @item.Title
+                                </a>
+                                <ul class="dropdown-menu mt-2" style="background: rgba(7, 11, 20, 0.95); border: 1px solid #00ffd5; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                                    <li>
+                                        <a class="dropdown-item py-2 fw-bold" asp-page="./Edit" asp-route-id="@item.Id" style="color: #00ffd5;" onmouseover="this.style.background='rgba(0, 255, 213, 0.15)'" onmouseout="this.style.background='transparent'">
+                                            ⚙️ Chỉnh sửa thông tin
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item py-2 fw-bold text-danger" asp-page="./Delete" asp-route-id="@item.Id" onmouseover="this.style.background='rgba(255, 77, 77, 0.15)'" onmouseout="this.style.background='transparent'">
+                                            🗑️ Xóa phim khỏi rạp
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                        </td>
+                        <td style="color: #aaa;">@item.ReleaseYear</td>
+                        <td>
+                            <div class="d-flex flex-wrap gap-2">
+                                @if (!string.IsNullOrEmpty(item.Genre))
+                                {
+                                    var genres = item.Genre.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+                                    foreach (var g in genres)
+                                    {
+                                        var cleanGenre = g.Trim();
+                                        <span class="cyber-badge">@cleanGenre</span>
+                                    }
+                                }
+                            </div>
+                        </td>
+                        <td>@item.Country</td>
+                        <td style="color: #ffaa00; font-weight: bold;">@item.Duration</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.getElementById('cyberSelectContainer');
+            const trigger = document.getElementById('cyberSelectTrigger');
+            const hiddenInput = document.getElementById('movieGenreInput');
+            const options = document.querySelectorAll('.cyber-option');
+            const form = document.getElementById('filterForm');
+
+            trigger.addEventListener('click', function (e) {
+                container.classList.toggle('active');
+                e.stopPropagation();
+            });
+
+            options.forEach(option => {
+                option.addEventListener('click', function () {
+                    container.classList.remove('active');
+                    let selectedValue = this.getAttribute('data-value');
+                    hiddenInput.value = selectedValue;
+                    form.submit();
+                });
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!container.contains(e.target)) {
+                    container.classList.remove('active');
+                }
+            });
+        });
+    </script>
+}

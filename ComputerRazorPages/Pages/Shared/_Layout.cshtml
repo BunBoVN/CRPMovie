@@ -1,0 +1,270 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CRPMovie</title>
+
+    <link rel="icon" type="image/png" href="~/images/cinema.png" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;900&subset=vietnamese&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body, .navbar, .dropdown-menu, footer {
+            font-family: 'Exo 2', sans-serif !important;
+        }
+
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            transition: opacity 0.8s ease;
+        }
+
+        /* SLOGAN STYLE */
+        #loader-slogan {
+            color: #00ffd5;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-top: 15px;
+            text-shadow: 0 0 10px rgba(0, 255, 213, 0.5);
+            text-align: center;
+            animation: pulseSlogan 1.5s infinite alternate;
+            letter-spacing: 1px;
+        }
+
+        @@keyframes pulseSlogan {
+            from {
+                opacity: 0.5;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* MENU CYBER */
+        .cyber-menu-pro {
+            background: rgba(10, 15, 25, 0.95) !important;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 255, 213, 0.3) !important;
+            border-radius: 12px;
+            padding: 8px;
+            min-width: 230px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+            margin-top: 10px !important;
+        }
+
+        .cyber-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #d1d5db !important;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
+        }
+
+            .cyber-menu-item:hover {
+                transform: translateX(5px);
+                background: rgba(0, 255, 213, 0.1);
+                color: #00ffd5 !important;
+            }
+
+        .cyber-menu-divider {
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            margin: 6px 0;
+        }
+
+        .item-admin:hover i {
+            color: #00ffd5;
+            text-shadow: 0 0 10px #00ffd5;
+        }
+
+        .item-fav:hover i {
+            color: #ff3399;
+            text-shadow: 0 0 10px #ff3399;
+        }
+
+        .item-history:hover i {
+            color: #ffaa00;
+            text-shadow: 0 0 10px #ffaa00;
+        }
+
+        .item-profile:hover i {
+            color: #0099ff;
+            text-shadow: 0 0 10px #0099ff;
+        }
+
+        .item-logout:hover i {
+            color: #ff4d4d;
+            text-shadow: 0 0 10px #ff4d4d;
+        }
+    </style>
+</head>
+<body class="d-flex flex-column min-vh-100 cyber-body">
+
+    <div id="page-loader">
+        <div class="loader-content">
+            <div class="loader-brand"><img src="~/images/cinema.png" alt="logo" class="loader-img" /> <span>CRPMovie</span></div>
+            <div class="loader-progress"><div id="loader-bar"></div></div>
+            <div id="loader-percent">0%</div>
+            <div id="loader-slogan">Đang khởi động giao thức...</div>
+        </div>
+    </div>
+
+    <video id="bg-video" autoplay muted playsinline><source src="~/images/chill.mp4" type="video/mp4"></video>
+
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-dark cyber-nav">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center glow-text" asp-page="/Index"><img src="~/images/cinema.png" alt="logo" style="height:36px;margin-right:10px;" /> <span>CRPMovie</span></a>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item"><a class="nav-link" asp-page="/Index">Trang chủ</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Movies/Index">Phim</a></li>
+                        <li class="nav-item"><a class="nav-link" asp-page="/Privacy">Quyền riêng tư</a></li>
+                    </ul>
+                    <ul class="navbar-nav ms-auto d-flex align-items-center">
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle glow-text" href="#" id="userMenu" data-bs-toggle="dropdown" style="color: #00ffd5; font-weight: bold; background: rgba(0, 255, 213, 0.1); padding: 8px 15px; border-radius: 5px;">ĐẶC VỤ: @(User.Identity?.Name?.Split('@')[0].ToUpper())</a>
+                                <ul class="dropdown-menu dropdown-menu-end cyber-menu-pro">
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <li><a class="cyber-menu-item item-admin" asp-page="/Admin/Movies/Index"><i class="fa-solid fa-shield-halved"></i> <span>Admin Panel</span></a></li>
+                                        <li><a class="cyber-menu-item item-admin" asp-page="/Admin/Users/Index"><i class="fa-solid fa-users-gear"></i> <span>Quản lý Đặc vụ</span></a></li>
+                                        <li><div class="cyber-menu-divider"></div></li>
+                                    }
+                                    <li><a class="cyber-menu-item item-fav" asp-page="/Movies/Favorites"><i class="fa-solid fa-heart"></i> <span>Phim Yêu Thích</span></a></li>
+                                    <li><a class="cyber-menu-item item-history" asp-page="/Movies/WatchLogs"><i class="fa-solid fa-clock-rotate-left"></i> <span>Lịch Sử Truy Cập</span></a></li>
+                                    <li><div class="cyber-menu-divider"></div></li>
+                                    <li><a class="cyber-menu-item item-profile" asp-area="Identity" asp-page="/Account/Manage/Index"><i class="fa-solid fa-user-astronaut"></i> <span>Hồ Sơ Điệp Viên</span></a></li>
+                                    <li><div class="cyber-menu-divider"></div></li>
+                                    <li><form asp-area="Identity" asp-page="/Account/Logout" method="post"><button type="submit" class="cyber-menu-item item-logout"><i class="fa-solid fa-power-off"></i> <span>Thoát Hệ Thống</span></button></form></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a></li>
+                            <li class="nav-item ms-3"><a class="btn-cyber" asp-area="Identity" asp-page="/Account/Login">ĐĂNG NHẬP</a></li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="flex-grow-1 container glass-panel mt-4 mb-4">@RenderBody()</main>
+    <footer class="cyber-footer text-center"><div class="container">&copy; 2026 - CRPMovie System - <a asp-page="/Privacy">Quyền riêng tư</a></div></footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Slogan
+            const slogans = ["Đang thiết lập kết nối...", "Giải mã băng tần...", "Khởi động giao thức tối mật..."];
+            document.getElementById("loader-slogan").innerText = slogans[Math.floor(Math.random() * slogans.length)];
+
+            const bgVideo = document.getElementById('bg-video');
+            bgVideo.muted = true; bgVideo.defaultMuted = true; bgVideo.playsInline = true;
+            const playlist = ["/images/chill.mp4", "/images/game.mp4", "/images/cargirl.mp4", "/images/anime.mp4", "/images/car.mp4", "/images/phihanhgia.mp4"];
+
+            let currentIndex = sessionStorage.getItem('bgVideoIndex') ? parseInt(sessionStorage.getItem('bgVideoIndex')) : 0;
+            let savedTime = sessionStorage.getItem('bgVideoTime') ? parseFloat(sessionStorage.getItem('bgVideoTime')) : 0;
+
+            if (currentIndex >= playlist.length || isNaN(currentIndex)) { currentIndex = 0; savedTime = 0; }
+
+            function loadAndPlayVideo(index, startTime) {
+                bgVideo.src = playlist[index];
+                bgVideo.load();
+                bgVideo.onloadeddata = function() {
+                    if (startTime > 0 && startTime < bgVideo.duration - 2) {
+                        bgVideo.currentTime = startTime;
+                    }
+                    // Bơm lệnh play, nếu lỗi thì ép chạy lại để chống đứng hình
+                    let playPromise = bgVideo.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(e => {
+                            console.log("Trình duyệt chặn autoplay, đang ép chạy lại...", e);
+                            setTimeout(() => bgVideo.play(), 1000);
+                        });
+                    }
+                };
+            }
+
+            loadAndPlayVideo(currentIndex, savedTime);
+
+            // Liên tục ghi nhớ thời gian thực của video
+            setInterval(function() {
+                if (!bgVideo.paused && bgVideo.currentTime > 0) {
+                    sessionStorage.setItem('bgVideoIndex', currentIndex);
+                    sessionStorage.setItem('bgVideoTime', bgVideo.currentTime);
+                }
+            }, 1000);
+
+            // KHÔI PHỤC LẠI HIỆU ỨNG CHUYỂN CẢNH TỪ TỪ MƯỢT MÀ CỦA ĐẶC VỤ
+            bgVideo.addEventListener('ended', function () {
+                bgVideo.classList.add('fade-out');
+                setTimeout(function() {
+                    currentIndex = (currentIndex + 1) % playlist.length;
+                    sessionStorage.setItem('bgVideoTime', 0);
+                    loadAndPlayVideo(currentIndex, 0);
+                    setTimeout(() => bgVideo.classList.remove('fade-out'), 300);
+                }, 800);
+            });
+
+            // Backup phòng khi video lỗi mạng
+            bgVideo.addEventListener('error', function() {
+                currentIndex = (currentIndex + 1) % playlist.length;
+                sessionStorage.setItem('bgVideoTime', 0);
+                loadAndPlayVideo(currentIndex, 0);
+            });
+
+            // CHỐNG TRÌNH DUYỆT RU NGỦ VIDEO KHI CHUYỂN TAB
+            document.addEventListener("visibilitychange", function() {
+                if (!document.hidden && bgVideo.paused) {
+                    let playPromise = bgVideo.play();
+                    if(playPromise !== undefined) {
+                        playPromise.catch(e => console.log(e));
+                    }
+                }
+            });
+
+            // Chốt chặn an toàn: Cứ 1.5s quét 1 lần, nếu video lỡ đứng thì ép chạy lại
+            setInterval(function() {
+                if (bgVideo.paused && !document.hidden && bgVideo.readyState >= 2) {
+                    let playPromise = bgVideo.play();
+                    if(playPromise !== undefined) {
+                        playPromise.catch(e => console.log(e));
+                    }
+                }
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

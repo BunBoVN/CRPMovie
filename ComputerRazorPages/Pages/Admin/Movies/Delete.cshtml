@@ -1,0 +1,32 @@
+﻿@page
+@model ComputerRazorPages.Pages.Admin.Movies.DeleteModel
+@{
+    ViewData["Title"] = "Xóa Dữ Liệu";
+}
+
+<div class="container mt-5 mb-5 d-flex justify-content-center">
+    <div class="cyber-glass p-5 text-center" style="max-width: 600px; border: 2px solid #ff4d4d; box-shadow: 0 0 50px rgba(255, 77, 77, 0.2), inset 0 0 20px rgba(255, 77, 77, 0.1);">
+
+        <i class="fa-solid fa-triangle-exclamation mb-3" style="font-size: 60px; color: #ff4d4d; text-shadow: 0 0 20px rgba(255,77,77,0.8);"></i>
+
+        <h2 style="color: #ff4d4d; font-family: 'Orbitron', sans-serif; font-weight: bold; text-transform: uppercase;">CẢNH BÁO TIÊU HỦY!</h2>
+
+        <p class="mt-4 mb-4" style="color: #ccc; font-size: 1.2rem;">
+            Đặc vụ đang yêu cầu xóa bỏ hoàn toàn bộ phim <br>
+            <strong style="color: #fff; font-size: 1.5rem; display: block; margin-top: 10px;">"@Model.Movie.Title"</strong><br>
+            khỏi cơ sở dữ liệu. Hành động này không thể hoàn tác!
+        </p>
+
+        <form method="post" class="d-flex gap-3 justify-content-center mt-5">
+            <input type="hidden" asp-for="Movie.Id" />
+
+            <a asp-page="./Index" class="btn-cyber" style="border-color: #aaa; color: #aaa; padding: 12px 30px; text-decoration: none;">
+                HỦY BỎ LỆNH
+            </a>
+
+            <button type="submit" class="btn-cyber" style="background: rgba(255, 77, 77, 0.15); border-color: #ff4d4d; color: #ff4d4d; padding: 12px 30px; font-weight: bold; box-shadow: 0 0 15px rgba(255,77,77,0.4);">
+                🔥 XÁC NHẬN XÓA
+            </button>
+        </form>
+    </div>
+</div>

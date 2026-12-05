@@ -1,0 +1,202 @@
+﻿@page
+@model ComputerRazorPages.Pages.Admin.Movies.CreateModel
+@{
+    ViewData["Title"] = "Thêm Phim Mới";
+}
+
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+    /* DÙNG @@ ĐỂ KHÔNG BỊ LỖI TRONG RAZOR */
+    @@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;900&display=swap');
+
+    .admin-cyber-body {
+        font-family: 'Exo 2', sans-serif !important;
+    }
+
+        .admin-cyber-body * {
+            font-family: 'Exo 2', sans-serif !important;
+        }
+
+    .title-neon-create {
+        font-weight: 900 !important;
+        color: #fff !important;
+        text-transform: uppercase;
+        font-size: 2.2rem;
+        letter-spacing: 2px;
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px #ffaa00, 0 0 40px #ffaa00 !important;
+        animation: floatNeonCreate 3s ease-in-out infinite;
+        margin: 0;
+    }
+
+    @@keyframes floatNeonCreate {
+        0%, 100% {
+            transform: translateY(0);
+            text-shadow: 0 0 10px rgba(255,255,255,0.4), 0 0 20px #ffaa00;
+        }
+
+        50% {
+            transform: translateY(-6px);
+            text-shadow: 0 0 15px rgba(255,255,255,0.6), 0 0 35px #ffaa00, 0 0 50px #ffaa00;
+        }
+    }
+
+    .genre-checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        background: rgba(0,0,0,0.3);
+        padding: 15px;
+        border-radius: 10px;
+        border: 1px solid rgba(0, 255, 213, 0.2);
+    }
+
+    .genre-item {
+        position: relative;
+    }
+
+        .genre-item input {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+    .genre-label {
+        display: inline-block;
+        padding: 6px 15px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(0, 255, 213, 0.4);
+        border-radius: 50px;
+        color: #fff;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: 0.3s;
+        font-weight: 600 !important;
+    }
+
+    .genre-item input:checked + .genre-label {
+        background: #00ffd5;
+        color: #000 !important;
+        box-shadow: 0 0 15px #00ffd5;
+        border-color: #00ffd5;
+        font-weight: 900 !important;
+    }
+
+    .poster-preview-box {
+        width: 100%;
+        height: 420px;
+        border: 2px dashed rgba(0, 255, 213, 0.3);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: rgba(0,0,0,0.5);
+    }
+
+        .poster-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+    .form-label {
+        font-weight: 700 !important;
+        font-size: 1.05rem !important;
+    }
+</style>
+
+<div class="admin-cyber-body container mt-4 mb-5" style="max-width: 1100px;">
+    <div class="d-flex align-items-center mb-4">
+        <a asp-page="./Index" class="btn btn-outline-info me-3" style="border-radius: 50%; width: 45px; height: 45px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(0,255,213,0.3);">❮</a>
+        <h2 class="title-neon-create">NẠP DỮ LIỆU PHIM MỚI</h2>
+    </div>
+
+    <form method="post">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="cyber-glass p-4 mb-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Movie.Title" class="form-label text-info">Tên Phim</label>
+                            <input asp-for="Movie.Title" class="form-control" style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(0, 255, 213, 0.5); font-size: 1.1rem;" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Movie.ReleaseYear" class="form-label text-info">Năm Phát Hành</label>
+                            <input asp-for="Movie.ReleaseYear" class="form-control" style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(0, 255, 213, 0.5); font-size: 1.1rem;" />
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Movie.Country" class="form-label text-info">Quốc Gia</label>
+                            <input asp-for="Movie.Country" class="form-control" style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(0, 255, 213, 0.5); font-size: 1.1rem;" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="Movie.Duration" class="form-label text-info">Thời Lượng (Phút)</label>
+                            <input asp-for="Movie.Duration" class="form-control" style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(0, 255, 213, 0.5); font-size: 1.1rem;" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4 mt-2">
+                        <label class="form-label text-info mb-2">Chọn Thể Loại (Hệ thống bong bóng):</label>
+                        <div class="genre-checkbox-group">
+                            @foreach (var genre in new[] { "Hành động", "Viễn tưởng", "Kinh dị", "Tình cảm", "Hài hước", "Hoạt hình", "Phiêu lưu", "Kịch tính", "Trinh thám", "Cổ trang", "Gia đình", "Chiến tranh", "Tâm lý", "Hình sự", "Anime", "Cyberpunk", "Sci-Fi", "Ma Trận", "Hậu Tận Thế", "Siêu Năng Lực" })
+                            {
+                                <div class="genre-item">
+                                    <input type="checkbox" name="SelectedGenres" value="@genre" id="genre_@genre" />
+                                    <label for="genre_@genre" class="genre-label">@genre</label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Movie.Description" class="form-label text-info">Mô Tả Phim</label>
+                        <textarea asp-for="Movie.Description" class="form-control" rows="4" style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(0, 255, 213, 0.5); font-size: 1.1rem;"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="cyber-glass p-4 h-100 d-flex flex-column">
+                    <div class="mb-3 text-center flex-grow-1">
+                        <label class="form-label" style="color: #ffaa00;">XEM TRƯỚC POSTER</label>
+                        <div class="poster-preview-box mt-2" id="posterPreview">
+                            <img src="" onerror="this.src='https://placehold.co/300x450/000000/ffaa00?text=Ch%C6%B0a+C%C3%B3+%E1%BA%A2nh'" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3 mt-3">
+                        <label asp-for="Movie.PosterUrl" class="form-label text-info">Link Ảnh Bìa (.jpg, .png hoặc Link Web)</label>
+                        <input asp-for="Movie.PosterUrl" id="posterInput" class="form-control" placeholder="Dán link ảnh mạng vào đây..." style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid #00ffd5; font-size: 1.1rem;" />
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Movie.VideoUrl" class="form-label text-info">Link Phim / Youtube</label>
+                        <input asp-for="Movie.VideoUrl" class="form-control" style="background: rgba(0,0,0,0.6); color: #fff; border: 1px solid rgba(0, 255, 213, 0.5); font-size: 1.1rem;" />
+                    </div>
+
+                    <button type="submit" class="btn-cyber w-100 mt-auto" style="border-color: #ffaa00; color: #ffaa00; background: rgba(255, 170, 0, 0.1); padding: 15px; font-size: 1.3rem; font-weight: 900 !important; box-shadow: 0 0 20px rgba(255,170,0,0.3);">
+                        ✅ LƯU VÀO HỆ THỐNG
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        const posterInput = document.getElementById('posterInput');
+        const posterPreview = document.querySelector('#posterPreview img');
+        posterInput.addEventListener('input', function() {
+            const url = this.value;
+            if (url) posterPreview.src = url;
+            else posterPreview.src = 'https://placehold.co/300x450/000000/ffaa00?text=Ch%C6%B0a+C%C3%B3+%E1%BA%A2nh';
+        });
+    </script>
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,116 @@
+﻿@page "{id:int}"
+@model ComputerRazorPages.Pages.Movies.EditModel
+
+@{
+    ViewData["Title"] = "Chỉnh sửa phim";
+}
+
+<div class="d-flex justify-content-center mt-3">
+    <div class="cyber-glass p-5" style="width: 100%; max-width: 800px;">
+        <h1 class="float-anim text-center mb-4" style="color: #ffea00; text-shadow: 0 0 10px rgba(255, 234, 0, 0.5); font-weight: 800; text-transform: uppercase;">
+            CHỈNH SỬA PHIM
+        </h1>
+
+        <form method="post">
+            <input type="hidden" asp-for="Movie.Id" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Movie.Title" class="cyber-label">Tên phim</label>
+                <input asp-for="Movie.Title" class="form-control cyber-input" />
+                <span asp-validation-for="Movie.Title" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Movie.ReleaseYear" class="cyber-label">Năm phát hành</label>
+                    <input asp-for="Movie.ReleaseYear" type="number" class="form-control cyber-input" />
+                    <span asp-validation-for="Movie.ReleaseYear" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Movie.Country" class="cyber-label">Quốc gia</label>
+                    <input asp-for="Movie.Country" class="form-control cyber-input" />
+                    <span asp-validation-for="Movie.Country" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- BỘ GIAO DIỆN CHỌN THỂ LOẠI BẰNG BONG BÓNG -->
+            <div class="mb-4">
+                <label class="cyber-label mb-2">Thể loại <span style="color: #aaa; text-transform: none; font-weight: normal;">(Nhấn vào bong bóng để chọn/hủy)</span></label>
+
+                <!-- Input ẩn lưu dữ liệu thực -->
+                <input type="hidden" asp-for="Movie.Genre" id="realGenreInput" />
+
+                <!-- Rổ chứa bong bóng -->
+                <div id="genre-container" class="d-flex flex-wrap gap-2">
+                    <div class="genre-pill" data-val="Hành động">Hành động</div>
+                    <div class="genre-pill" data-val="Tình cảm">Tình cảm</div>
+                    <div class="genre-pill" data-val="Kinh dị">Kinh dị</div>
+                    <div class="genre-pill" data-val="Hoạt hình">Hoạt hình</div>
+                    <div class="genre-pill" data-val="Khoa học viễn tưởng">Khoa học viễn tưởng</div>
+                    <div class="genre-pill" data-val="Hình sự">Hình sự</div>
+                    <div class="genre-pill" data-val="Gia đình">Gia đình</div>
+                    <div class="genre-pill" data-val="Hài hước">Hài hước</div>
+                    <div class="genre-pill" data-val="Phiêu lưu">Phiêu lưu</div>
+                    <div class="genre-pill" data-val="Chiến tranh">Chiến tranh</div>
+                    <div class="genre-pill" data-val="Tâm lý">Tâm lý</div>
+                    <div class="genre-pill" data-val="Cổ trang">Cổ trang</div>
+                </div>
+                <span asp-validation-for="Movie.Genre" class="text-danger d-block mt-1"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Movie.Duration" class="cyber-label">Thời lượng</label>
+                <input asp-for="Movie.Duration" class="form-control cyber-input" />
+                <span asp-validation-for="Movie.Duration" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Movie.Description" class="cyber-label">Mô tả phim</label>
+                <textarea asp-for="Movie.Description" class="form-control cyber-input" rows="4"></textarea>
+                <span asp-validation-for="Movie.Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Movie.VideoUrl" class="cyber-label">Video URL</label>
+                <input asp-for="Movie.VideoUrl" class="form-control cyber-input" />
+                <span asp-validation-for="Movie.VideoUrl" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 mt-4">
+                <button type="submit" class="btn-cyber" style="width: 150px; background: rgba(255, 234, 0, 0.1); color: #ffea00; border-color: #ffea00;">LƯU THAY ĐỔI</button>
+                <a asp-page="Index" class="btn-cyber" style="width: 150px; color: #fff; border-color: rgba(255,255,255,0.5);">QUAY LẠI</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const realInput = document.getElementById('realGenreInput');
+            const pills = document.querySelectorAll('.genre-pill');
+
+            // 1. TỰ ĐỘNG BẬT SÁNG BONG BÓNG DỰA THEO DỮ LIỆU CŨ TRONG DATABASE
+            if (realInput.value) {
+                let selectedGenres = realInput.value.split(',').map(s => s.trim());
+                pills.forEach(pill => {
+                    if (selectedGenres.includes(pill.getAttribute('data-val'))) {
+                        pill.classList.add('active');
+                    }
+                });
+            }
+
+            // 2. XỬ LÝ CLICK
+            pills.forEach(pill => {
+                pill.addEventListener('click', function () {
+                    this.classList.toggle('active');
+                    let activePills = document.querySelectorAll('.genre-pill.active');
+                    let values = Array.from(activePills).map(p => p.getAttribute('data-val'));
+                    realInput.value = values.join(', ');
+                });
+            });
+        });
+    </script>
+}

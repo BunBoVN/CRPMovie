@@ -1,0 +1,24 @@
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    var user = await UserManager.GetUserAsync(User);
+    <div class="nav-item d-flex align-items-center">
+        <span class="me-2 text-white">@user?.UserName</span>
+        <form asp-area="Identity" asp-page="/Account/Logout" method="post" class="d-inline">
+            <button type="submit" class="btn btn-link p-0 text-decoration-none text-white">??ng xu?t</button>
+        </form>
+    </div>
+}
+else
+{
+    <div class="nav-item">
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">??ng nh?p</a>
+    </div>
+    <div class="nav-item">
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">??ng ký</a>
+    </div>
+}
